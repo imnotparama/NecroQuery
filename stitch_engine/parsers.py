@@ -38,4 +38,61 @@ class LogRecord:
 # Valid severity levels in ascending order of severity
 VALID_SEVERITIES: tuple[str, ...] = ('DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL')
 
-# TODO: implement Log_Parser, Pretty_Printer
+class Log_Parser:
+    """Parses raw log file text into a list of LogRecord instances.
+
+    Guarantees:
+    - Never raises on any input.
+    - Returns exactly one LogRecord per non-empty, non-whitespace input line.
+    - Lines that do not match the canonical format get severity='UNPARSED'.
+    """
+
+    _LOG_PATTERN: re.Pattern = re.compile(
+        r'^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))'
+        r'\s+'
+        r'\[(?P<severity>DEBUG|INFO|WARN|ERROR|FATAL)\]'
+        r'\s+'
+        r'(?:user_id=(?P<user_id>\S+)\s+)?'
+        r'(?P<message>.+)$'
+    )
+
+    def parse(self, text: str) -> list[LogRecord]:
+        """Parse a multi-line string into LogRecord instances.
+
+        Args:
+            text: Raw log file content (may contain any number of lines).
+
+        Returns:
+            A list with exactly one LogRecord per non-empty, non-whitespace line.
+        """
+        records: list[LogRecord] = []
+        try:
+            for line in text.splitlines():
+                if not line.strip():
+                    continue  # skip empty / whitespace-only lines
+                try:
+                    m = self._LOG_PATTERN.match(line)
+                    if m:
+                        records.append(LogRecord(
+                            timestamp=m.group('timestamp'),
+                            severity=m.group('severity'),
+                            user_id=m.group('user_id'),  # None if group absent
+                            message=m.group('message').strip(),
+                        ))
+                    else:
+                        records.append(LogRecord(
+                            timestamp=None,
+                            severity='UNPARSED',
+                            user_id=None,
+                            message=line,
+                        ))
+                except Exception:  # noqa: BLE001 — never propagate per spec
+                    records.append(LogRecord(
+                        timestamp=None,
+                        severity='UNPARSED',
+                        user_id=None,
+                        message=line,
+                    ))
+        except Exception:  # noqa: BLE001
+            pass
+        return records

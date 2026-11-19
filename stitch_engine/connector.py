@@ -523,9 +523,34 @@ class DuckDB_Connector:
         )
 
     def get_schema(self, session_id: str) -> list[SchemaInfo]:
-        """Return all mounted SchemaInfo entries for a session. (Task 3.7)"""
-        raise NotImplementedError
+        """Return all mounted SchemaInfo entries for a session.
+
+        Args:
+            session_id: The session to query.
+
+        Returns:
+            A list of SchemaInfo objects, one per attached SQLite namespace.
+            Returns an empty list if no SQLite files have been attached.
+
+        Raises:
+            KeyError: If session_id is not found.
+        """
+        self._get_connection(session_id)  # validates session exists
+        return list(self._schemas.get(session_id, []))
 
     def close_session(self, session_id: str) -> None:
-        """Close and remove a session's DuckDB connection. (Task 3.7)"""
-        raise NotImplementedError
+        """Close and remove a session's DuckDB connection and schema metadata.
+
+        Safe to call even if the session has already been closed.
+
+        Args:
+            session_id: The session to close.
+        """
+        conn = self._connections.pop(session_id, None)
+        self._schemas.pop(session_id, None)
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception as e:
+                logger.warning('Error closing DuckDB connection for session %s: %s', session_id, e)
+        logger.debug('DuckDB session closed: %s', session_id)

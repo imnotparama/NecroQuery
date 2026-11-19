@@ -1,0 +1,421 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Project scaffolding and dependency configuration": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106978500
+      },
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106991017
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795107584241
+      }
+    ],
+    "2.1 Define the `LogRecord` dataclass with fields `timestamp: Optional[str]`, `severity: str`, `user_id: Optional[str]`, `message: str` as specified in the design data-models table.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106978883
+      }
+    ],
+    "2.2 Implement `Log_Parser.parse(text: str) -> list[LogRecord]`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106979135
+      }
+    ],
+    "2.3 Implement `Log_Parser.parse_file(path: Path) -> tuple[list[LogRecord], Optional[str]]`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106979266
+      }
+    ],
+    "2.4 Implement `Pretty_Printer.format(records: list[LogRecord]) -> str`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106979448
+      }
+    ],
+    "3.1 Define `SanitizationStatus` enum, `SanitizationResult` dataclass, `QueryResult` dataclass, and `SchemaInfo` dataclass as specified in the design interfaces.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106979590
+      }
+    ],
+    "3.2 Implement `Query_Sanitizer.sanitize(sql: str) -> SanitizationResult`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106979703
+      }
+    ],
+    "3.3 Implement `DuckDB_Connector.create_session(session_id, tmp_dir)`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106979812
+      }
+    ],
+    "3.4 Implement `DuckDB_Connector.attach_sqlite(session_id, file_path, namespace) -> SchemaInfo`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106979933
+      }
+    ],
+    "3.5 Implement `DuckDB_Connector.register_log_view(session_id, records, view_name)`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980045
+      }
+    ],
+    "3.6 Implement `DuckDB_Connector.execute(session_id, sql) -> QueryResult`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980183
+      }
+    ],
+    "3.7 Implement `DuckDB_Connector.get_schema` and `DuckDB_Connector.close_session`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980312
+      }
+    ],
+    "4. Checkpoint — parsers and connector": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980402
+      }
+    ],
+    "5.1 Define `TranslationResult` dataclass with `sql: Optional[str]` and `error: Optional[str]`.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980499
+      }
+    ],
+    "5.2 Implement `NL_Translator.translate(prompt, schema, log_views) -> TranslationResult`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980631
+      }
+    ],
+    "6.1 Define `Snapshot`, `DiffEntry`, and `AutopsyDiff` dataclasses as specified in the design.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980733
+      }
+    ],
+    "6.2 Implement `Autopsy_Tool.save_snapshot(session_id, name, connector) -> Snapshot`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980859
+      }
+    ],
+    "6.3 Implement `Autopsy_Tool.diff(snapshot_a, snapshot_b) -> AutopsyDiff`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106980974
+      }
+    ],
+    "6.4 Implement `Autopsy_Tool.get_snapshot(session_id, name) -> Optional[Snapshot]`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981098
+      }
+    ],
+    "7.1 Define `SessionRecord` dataclass with all fields from the design: `session_id`, `channel_name`, `tmp_dir`, `connector`, `snapshots`, `sqlite_count`, `log_count`, `last_active`.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981225
+      }
+    ],
+    "7.2 Implement `SessionRegistry.create(channel_name) -> SessionRecord`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981330
+      }
+    ],
+    "7.3 Implement `SessionRegistry.get`, `SessionRegistry.touch`, and `SessionRegistry.terminate`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981469
+      }
+    ],
+    "7.4 Implement the background inactivity sweep task": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981564
+      }
+    ],
+    "8.1 Implement the `POST /api/upload/` view": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981645
+      }
+    ],
+    "8.2 Implement `GET /api/sessions/<id>/schema/` view": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981732
+      }
+    ],
+    "8.3 Wire `stitch_engine/urls.py` and include it in `necroquery/urls.py`.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981842
+      }
+    ],
+    "9.1 Implement `SessionConsumer.connect()`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106981957
+      }
+    ],
+    "9.2 Implement `SessionConsumer.disconnect()`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982056
+      }
+    ],
+    "9.3 Implement `SessionConsumer.receive()` dispatcher": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982178
+      }
+    ],
+    "9.4 Implement the `query` handler": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982278
+      }
+    ],
+    "9.5 Implement the `nl_query` handler and `confirm_nl` handler": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982368
+      }
+    ],
+    "9.6 Implement the `save_snapshot` and `diff_snapshots` handlers": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982465
+      }
+    ],
+    "9.7 Implement the Heartbeat Monitor state tracker inside the consumer": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982613
+      }
+    ],
+    "10. Checkpoint — backend complete": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982707
+      }
+    ],
+    "11.1 Implement `GET /api/mcp/tool-schema`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982805
+      }
+    ],
+    "11.2 Implement `POST /api/mcp/query`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106982911
+      }
+    ],
+    "12.1 Create a Python script (`demo_assets/generate_fixtures.py`) that produces `store.sqlite` and `payment_gateway.log`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983023
+      }
+    ],
+    "12.2 Implement the `demo_mode` WebSocket handler in `consumers.py`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983143
+      }
+    ],
+    "13.1 Create `frontend/index.html`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983253
+      }
+    ],
+    "13.2 Create `frontend/css/win95.css`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983353
+      }
+    ],
+    "13.3 Create `frontend/css/crt.css`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983443
+      }
+    ],
+    "13.4 Create `frontend/js/window_manager.js`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983533
+      }
+    ],
+    "13.5 Create `frontend/js/taskbar.js`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983625
+      }
+    ],
+    "14.1 Create `frontend/js/ws_client.js`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983742
+      }
+    ],
+    "14.2 Create `frontend/js/upload_window.js` and `Stitch_Upload_Window` HTML panel": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983821
+      }
+    ],
+    "15.1 Create `frontend/js/query_terminal.js` and Query_Terminal HTML panel": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983907
+      }
+    ],
+    "15.2 Create `frontend/js/export.js` and wire export buttons in Query_Terminal": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106983993
+      }
+    ],
+    "16. Frontend: `Autopsy_Window`": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984102
+      }
+    ],
+    "17. Frontend: `Heartbeat_Monitor` widget": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984256
+      }
+    ],
+    "18. Checkpoint — frontend complete": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984370
+      }
+    ],
+    "19.1 Audit `DuckDB_Connector.create_session` to confirm `duckdb.connect(database=':memory:')` is used exclusively, `read_only`-equivalent settings are enforced, and no extension outside `DUCKDB_ALLOWED_EXTENSIONS` is loaded.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984480
+      }
+    ],
+    "19.2 Audit `Query_Sanitizer` path traversal patterns against all six token patterns in the design; add regression test for each pattern.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984591
+      }
+    ],
+    "19.3 Confirm that `POST /api/upload/` never includes the absolute `tmp_dir` path in any HTTP response or WebSocket message sent to the browser.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984696
+      }
+    ],
+    "20.1 Run `demo_assets/generate_fixtures.py` to produce committed `store.sqlite` and `payment_gateway.log` fixture files in `demo_assets/`.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984819
+      }
+    ],
+    "20.2 Wire the \"Demo Mode\" button in `index.html` to send `{type: \"demo_mode\"}` over the WebSocket.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106984952
+      }
+    ],
+    "20.3 Verify that all `stitch_engine` modules use relative imports exclusively (`from .parsers import LogRecord`, etc.) and that each module can be imported independently without `ImportError`.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106985023
+      }
+    ],
+    "20.4 Verify that `frontend/index.html` and all JS/CSS files contain no references to external CDN URLs, no `<script src=\"...\">` pointing to remote hosts, and no entries for React, Vue, Angular, Bootstrap, or Tailwind in `requirements.txt`.": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106985111
+      }
+    ],
+    "21. Final checkpoint — full suite": [
+      {
+        "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795106985195
+      }
+    ]
+  }
+}

@@ -6,7 +6,7 @@ Implement NecroQuery as a Django ASGI backend with an in-process DuckDB engine, 
 
 ## Tasks
 
-- [ ] 1. Project scaffolding and dependency configuration
+- [-] 1. Project scaffolding and dependency configuration
   - Create the top-level `NecroQuery/` directory layout as specified in the design: `manage.py`, `requirements.txt`, `necroquery/` project package, `stitch_engine/` app, `frontend/` static assets tree, `demo_assets/`, and `tests/`.
   - Populate `requirements.txt` with pinned dependencies: Django ≥ 4.2, channels, duckdb ≥ 0.10, hypothesis, pytest, pytest-django, and any LLM client library required for `NL_Translator`.
   - Create `necroquery/settings.py` with `INSTALLED_APPS`, `ASGI_APPLICATION`, `CHANNEL_LAYERS` (Redis backend), `DUCKDB_ALLOWED_EXTENSIONS = ["sqlite", "json"]`, and `NL_TRANSLATOR_BACKEND` stub setting.

@@ -119,3 +119,40 @@ class Log_Parser:
             return [], f'Warning: no parseable lines found in {path.name}'
 
         return records, None
+
+
+class Pretty_Printer:
+    """Formats a list of LogRecord instances back into canonical log-file text.
+
+    The output is designed to be re-parseable by Log_Parser.parse() with
+    field-for-field identical results (round-trip fidelity property).
+    """
+
+    def format(self, records: list[LogRecord]) -> str:
+        """Format LogRecord instances as a newline-joined log file string.
+
+        Args:
+            records: List of LogRecord instances to format.
+
+        Returns:
+            A string with one line per record, suitable for re-parsing by Log_Parser.
+        """
+        if not records:
+            return ''
+
+        lines: list[str] = []
+        for record in records:
+            if record.severity == 'UNPARSED':
+                # UNPARSED records carry the raw line as message
+                lines.append(record.message)
+            elif record.user_id is not None:
+                lines.append(
+                    f'{record.timestamp} [{record.severity}] '
+                    f'user_id={record.user_id} {record.message}'
+                )
+            else:
+                lines.append(
+                    f'{record.timestamp} [{record.severity}] {record.message}'
+                )
+
+        return '\n'.join(lines)

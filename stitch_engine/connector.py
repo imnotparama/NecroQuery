@@ -436,8 +436,91 @@ class DuckDB_Connector:
         )
 
     def execute(self, session_id: str, sql: str) -> QueryResult:
-        """Execute a sanitized SQL query. (Task 3.6)"""
-        raise NotImplementedError
+        """Execute a sanitized SQL query against the session's DuckDB connection.
+
+        IMPORTANT: The caller (consumer/view) MUST pass the query through
+        Query_Sanitizer.sanitize() before calling this method.
+
+        Args:
+            session_id: The session to execute the query in.
+            sql:        The SQL query string (already sanitized).
+
+        Returns:
+            QueryResult with rows, columns, duration, and truncation info on success,
+            or QueryResult with error set on failure.
+        """
+        import time
+        import threading
+
+        conn = self._get_connection(session_id)
+        max_rows = getattr(settings, 'QUERY_MAX_ROWS', 10_000)
+        timeout_secs = getattr(settings, 'QUERY_TIMEOUT_SECONDS', 30)
+
+        start = time.perf_counter()
+        result_holder: dict = {}
+        exception_holder: dict = {}
+
+        def _run():
+            try:
+                # Fetch all rows first to get total count for truncation reporting
+                rel = conn.execute(sql)
+                all_rows = rel.fetchall()
+                columns = [desc[0] for desc in rel.description] if rel.description else []
+                result_holder['columns'] = columns
+                result_holder['all_rows'] = all_rows
+            except Exception as e:
+                exception_holder['error'] = e
+
+        thread = threading.Thread(target=_run, daemon=True)
+        thread.start()
+        thread.join(timeout=timeout_secs)
+
+        duration_ms = (time.perf_counter() - start) * 1000
+
+        if thread.is_alive():
+            # Timeout — the thread is still running; we can't truly cancel DuckDB
+            # from another thread, but we return a timeout error to the caller
+            return QueryResult(
+                error=f'Query timed out after {timeout_secs} seconds',
+                duration_ms=duration_ms,
+            )
+
+        if 'error' in exception_holder:
+            err = exception_holder['error']
+            err_str = str(err)
+            # Provide friendlier message for missing table/view
+            if 'does not exist' in err_str or 'not found' in err_str.lower():
+                return QueryResult(
+                    error=f'Table or view not found: {err_str}',
+                    duration_ms=duration_ms,
+                )
+            return QueryResult(error=err_str, duration_ms=duration_ms)
+
+        columns = result_holder.get('columns', [])
+        all_rows = result_holder.get('all_rows', [])
+        total_rows = len(all_rows)
+        truncated = total_rows > max_rows
+
+        # Convert rows to lists of JSON-serialisable values
+        def _serialise(value):
+            if value is None:
+                return None
+            if isinstance(value, (int, float, bool, str)):
+                return value
+            return str(value)
+
+        display_rows = [
+            [_serialise(v) for v in row]
+            for row in (all_rows[:max_rows] if truncated else all_rows)
+        ]
+
+        return QueryResult(
+            columns=columns,
+            rows=display_rows,
+            total_rows=total_rows,
+            truncated=truncated,
+            duration_ms=duration_ms,
+        )
 
     def get_schema(self, session_id: str) -> list[SchemaInfo]:
         """Return all mounted SchemaInfo entries for a session. (Task 3.7)"""

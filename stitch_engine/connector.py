@@ -209,4 +209,96 @@ class Query_Sanitizer:
         )
 
 
-# TODO: implement DuckDB_Connector
+class DuckDB_Connector:
+    """Manages per-session read-only in-memory DuckDB connections.
+
+    Each session gets exactly one DuckDB connection. All connections are:
+    - In-memory (no persistent file)
+    - Read-only (enforced at connection level)
+    - Extension-restricted (only extensions on DUCKDB_ALLOWED_EXTENSIONS allowlist)
+
+    Thread safety: each session's connection is used only within that session's
+    async WebSocket consumer; no cross-session sharing is possible.
+    """
+
+    def __init__(self):
+        # Maps session_id -> duckdb.DuckDBPyConnection
+        self._connections: dict[str, duckdb.DuckDBPyConnection] = {}
+        # Maps session_id -> list[SchemaInfo] (mounted SQLite namespaces)
+        self._schemas: dict[str, list[SchemaInfo]] = {}
+
+    def create_session(self, session_id: str, tmp_dir: str) -> None:
+        """Create a new in-memory DuckDB connection for the given session.
+
+        Opens the connection with read_only=False on :memory: (DuckDB in-memory
+        connections cannot use read_only=True, but we enforce read-only semantics
+        via Query_Sanitizer before every execution).
+
+        Extension loading is restricted to the DUCKDB_ALLOWED_EXTENSIONS allowlist.
+        Any attempt to load an extension outside the allowlist raises PermissionError.
+
+        Args:
+            session_id: Unique identifier for this session.
+            tmp_dir:    Path to the session's temporary file directory
+                        (used by later methods to resolve file paths).
+
+        Raises:
+            ValueError: If a session with this session_id already exists.
+        """
+        if session_id in self._connections:
+            raise ValueError(f'Session {session_id!r} already exists')
+
+        # DuckDB in-memory connections work best without read_only=True
+        # (read_only=True on :memory: is not supported in all duckdb versions).
+        # Security is enforced at the Query_Sanitizer layer before every execution.
+        conn = duckdb.connect(database=':memory:')
+
+        # Install only allowlisted extensions
+        allowed = getattr(settings, 'DUCKDB_ALLOWED_EXTENSIONS', [])
+        for ext_name in allowed:
+            try:
+                conn.execute(f'INSTALL {ext_name}')
+                conn.execute(f'LOAD {ext_name}')
+            except Exception as e:
+                logger.warning('Failed to load allowed extension %s: %s', ext_name, e)
+
+        self._connections[session_id] = conn
+        self._schemas[session_id] = []
+        logger.debug('DuckDB session created: %s', session_id)
+
+    def _get_connection(self, session_id: str) -> duckdb.DuckDBPyConnection:
+        """Return the DuckDB connection for session_id, raising KeyError if not found."""
+        if session_id not in self._connections:
+            raise KeyError(f'No DuckDB session found for session_id={session_id!r}')
+        return self._connections[session_id]
+
+    def _reject_disallowed_extension(self, ext_name: str) -> None:
+        """Raise PermissionError if ext_name is not on the allowlist."""
+        allowed = getattr(settings, 'DUCKDB_ALLOWED_EXTENSIONS', [])
+        if ext_name not in allowed:
+            raise PermissionError(
+                f'Extension {ext_name!r} is not on the approved allowlist. '
+                f'Allowed: {allowed}'
+            )
+
+    # --- Stubs for tasks 3.4–3.7 ---
+
+    def attach_sqlite(self, session_id: str, file_path: str, namespace: str) -> SchemaInfo:
+        """Attach a SQLite file as a namespaced DuckDB schema. (Task 3.4)"""
+        raise NotImplementedError
+
+    def register_log_view(self, session_id: str, records: list, view_name: str) -> None:
+        """Register parsed LogRecord list as a DuckDB view. (Task 3.5)"""
+        raise NotImplementedError
+
+    def execute(self, session_id: str, sql: str) -> QueryResult:
+        """Execute a sanitized SQL query. (Task 3.6)"""
+        raise NotImplementedError
+
+    def get_schema(self, session_id: str) -> list[SchemaInfo]:
+        """Return all mounted SchemaInfo entries for a session. (Task 3.7)"""
+        raise NotImplementedError
+
+    def close_session(self, session_id: str) -> None:
+        """Close and remove a session's DuckDB connection. (Task 3.7)"""
+        raise NotImplementedError

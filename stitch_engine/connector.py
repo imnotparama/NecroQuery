@@ -284,8 +284,72 @@ class DuckDB_Connector:
     # --- Stubs for tasks 3.4–3.7 ---
 
     def attach_sqlite(self, session_id: str, file_path: str, namespace: str) -> SchemaInfo:
-        """Attach a SQLite file as a namespaced DuckDB schema. (Task 3.4)"""
-        raise NotImplementedError
+        """Attach a SQLite file as a named DuckDB schema and return its schema info.
+
+        If a namespace with the same name is already attached in this session,
+        detach it first (replace semantics).
+
+        Args:
+            session_id: The session to attach the file to.
+            file_path:  Absolute path to the .sqlite or .db file.
+            namespace:  The DuckDB schema name (filename stem, e.g. 'store').
+
+        Returns:
+            SchemaInfo populated with all tables, columns, and types from the file.
+
+        Raises:
+            KeyError:     If session_id is not found.
+            RuntimeError: If the file cannot be attached (corrupt, not SQLite, etc.).
+        """
+        conn = self._get_connection(session_id)
+
+        # Detach existing namespace if it exists (replace semantics)
+        existing = [s for s in self._schemas.get(session_id, []) if s.namespace == namespace]
+        if existing:
+            try:
+                conn.execute(f'DETACH {namespace}')
+            except Exception:
+                pass  # already gone — continue
+            self._schemas[session_id] = [
+                s for s in self._schemas[session_id] if s.namespace != namespace
+            ]
+
+        # Attach the SQLite file — DuckDB >= 0.10 supports SQLite files natively
+        try:
+            # Use forward slashes for DuckDB path compatibility on Windows
+            safe_path = file_path.replace('\\', '/')
+            conn.execute(f"ATTACH '{safe_path}' AS {namespace} (TYPE sqlite, READ_ONLY)")
+        except Exception as e:
+            raise RuntimeError(f'Failed to attach {file_path!r} as {namespace!r}: {e}') from e
+
+        # Extract schema metadata.
+        # DuckDB maps an ATTACHed SQLite database so that table_catalog = namespace
+        # and table_schema = 'main', so we filter by table_catalog.
+        schema_info = SchemaInfo(namespace=namespace, file_path=file_path)
+        try:
+            tables_result = conn.execute(
+                f"SELECT table_name FROM information_schema.tables "
+                f"WHERE table_catalog = '{namespace}'"
+            ).fetchall()
+            for (table_name,) in tables_result:
+                columns_result = conn.execute(
+                    f"SELECT column_name, data_type FROM information_schema.columns "
+                    f"WHERE table_catalog = '{namespace}' AND table_name = '{table_name}' "
+                    f"ORDER BY ordinal_position"
+                ).fetchall()
+                table_info = TableInfo(
+                    name=table_name,
+                    columns=[ColumnInfo(name=col_name, type=col_type)
+                             for col_name, col_type in columns_result]
+                )
+                schema_info.tables.append(table_info)
+        except Exception as e:
+            logger.warning('Schema extraction failed for %s: %s', namespace, e)
+
+        self._schemas[session_id].append(schema_info)
+        logger.debug('Attached SQLite namespace %s (%d tables) for session %s',
+                     namespace, len(schema_info.tables), session_id)
+        return schema_info
 
     def register_log_view(self, session_id: str, records: list, view_name: str) -> None:
         """Register parsed LogRecord list as a DuckDB view. (Task 3.5)"""

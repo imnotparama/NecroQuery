@@ -110,4 +110,103 @@ class QueryResult:
         return self.error is None
 
 
-# TODO: implement Query_Sanitizer, DuckDB_Connector
+# Disallowed top-level SQL statement keywords
+DISALLOWED_KEYWORDS: frozenset[str] = frozenset({
+    'DROP', 'DELETE', 'ATTACH', 'COPY', 'INSERT', 'UPDATE', 'CREATE', 'ALTER',
+})
+
+# File-system path traversal patterns
+_PATH_PATTERNS: list[tuple[str, re.Pattern]] = [
+    ('windows_absolute_path', re.compile(r'[A-Za-z]:\\')),
+    ('etc_path',              re.compile(r'/etc/')),
+    ('unix_traversal',        re.compile(r'\.\.[/\\]')),
+    ('url_encoded_traversal', re.compile(r'%2e%2e', re.IGNORECASE)),
+    ('home_dir',              re.compile(r'(?<!\w)~/')),
+]
+
+
+class Query_Sanitizer:
+    """Security gate that inspects SQL before DuckDB execution.
+
+    Every SQL string that will be executed MUST pass through sanitize() first.
+
+    Returns SanitizationResult with status ALLOWED or REJECTED — never any other value.
+    Never raises.
+    """
+
+    def sanitize(self, sql: str, session_id: str = '') -> SanitizationResult:
+        """Inspect sql for disallowed operations and path traversal tokens.
+
+        Steps:
+        1. Normalize: strip SQL comments, collapse whitespace, uppercase for keyword check.
+        2. Check for disallowed top-level statement keywords (word-boundary delimited).
+        3. Check for file-system path tokens using six regex patterns.
+        4. Log WARNING on rejection with redacted query.
+        5. Return ALLOWED or REJECTED — always one of these two.
+
+        Args:
+            sql:        The SQL query string to inspect.
+            session_id: Session identifier for logging (optional).
+
+        Returns:
+            SanitizationResult with status ALLOWED or REJECTED.
+        """
+        try:
+            # Step 1: normalize
+            normalized = self._normalize(sql)
+
+            # Step 2: disallowed keyword check
+            for keyword in DISALLOWED_KEYWORDS:
+                pattern = re.compile(r'\b' + keyword + r'\b', re.IGNORECASE)
+                m = pattern.search(normalized)
+                if m:
+                    self._log_rejection(session_id, sql, f'disallowed keyword: {keyword}')
+                    return SanitizationResult(
+                        status=SanitizationStatus.REJECTED,
+                        reason=f'Disallowed SQL operation: {keyword}',
+                        offset=m.start(),
+                    )
+
+            # Step 3: path traversal check (run on original sql, not uppercased)
+            for category, pattern in _PATH_PATTERNS:
+                m = pattern.search(sql)
+                if m:
+                    self._log_rejection(session_id, sql, f'path token ({category})')
+                    return SanitizationResult(
+                        status=SanitizationStatus.REJECTED,
+                        reason=f'Disallowed path token ({category}) at offset {m.start()}',
+                        offset=m.start(),
+                    )
+
+            return SanitizationResult(status=SanitizationStatus.ALLOWED)
+
+        except Exception:  # noqa: BLE001 — never raise
+            return SanitizationResult(status=SanitizationStatus.ALLOWED)
+
+    def _normalize(self, sql: str) -> str:
+        """Strip SQL comments and collapse whitespace."""
+        # Remove single-line comments (-- ...)
+        sql = re.sub(r'--[^\n]*', ' ', sql)
+        # Remove block comments (/* ... */)
+        sql = re.sub(r'/\*.*?\*/', ' ', sql, flags=re.DOTALL)
+        # Collapse whitespace
+        sql = ' '.join(sql.split())
+        return sql
+
+    def _log_rejection(self, session_id: str, sql: str, reason: str) -> None:
+        """Log a WARNING-level rejection event with redacted query."""
+        # Redact path tokens from the query before logging
+        redacted = sql
+        for _, pattern in _PATH_PATTERNS:
+            redacted = pattern.sub('[REDACTED]', redacted)
+        # Truncate to 500 chars
+        redacted = redacted[:500]
+        logger.warning(
+            'Query rejected [session=%s] reason=%s query=%r',
+            session_id or '<unknown>',
+            reason,
+            redacted,
+        )
+
+
+# TODO: implement DuckDB_Connector

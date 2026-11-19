@@ -352,8 +352,88 @@ class DuckDB_Connector:
         return schema_info
 
     def register_log_view(self, session_id: str, records: list, view_name: str) -> None:
-        """Register parsed LogRecord list as a DuckDB view. (Task 3.5)"""
-        raise NotImplementedError
+        """Register parsed LogRecord list as a DuckDB view named <view_name>.log_entries.
+
+        Creates a DuckDB schema named <view_name> and a view 'log_entries' within it,
+        so the data is queryable as: SELECT * FROM <view_name>.log_entries
+
+        If a view with this name already exists (from a previous registration), it is
+        replaced. The underlying staging table is also replaced to avoid stale data.
+
+        Args:
+            session_id: The session to register the view in.
+            records:    List of LogRecord instances to register as rows.
+            view_name:  The stem of the uploaded log filename (e.g. 'payment_gateway').
+
+        Raises:
+            KeyError: If session_id is not found.
+        """
+        from .parsers import LogRecord as LR  # local import avoids circular dependency
+
+        conn = self._get_connection(session_id)
+
+        # Create schema if it doesn't exist (idempotent).
+        try:
+            conn.execute(f'CREATE SCHEMA IF NOT EXISTS "{view_name}"')
+        except Exception:
+            pass  # may already exist from a previous registration
+
+        # Drop existing view and staging table so this call has replace semantics.
+        try:
+            conn.execute(f'DROP VIEW IF EXISTS "{view_name}".log_entries')
+        except Exception:
+            pass
+
+        temp_table = f'_log_tmp_{view_name}'
+        try:
+            conn.execute(f'DROP TABLE IF EXISTS "{temp_table}"')
+        except Exception:
+            pass
+
+        if not records:
+            # Create an empty view with the correct schema so queries still work.
+            conn.execute(
+                f'CREATE VIEW "{view_name}".log_entries AS '
+                f'SELECT NULL::VARCHAR AS timestamp, '
+                f"       'UNPARSED'::VARCHAR AS severity, "
+                f'       NULL::VARCHAR AS user_id, '
+                f"       ''::VARCHAR AS message "
+                f'WHERE FALSE'
+            )
+            logger.debug(
+                'Registered empty log view %s.log_entries for session %s',
+                view_name, session_id,
+            )
+            return
+
+        # Create a staging table in the default (main) schema to hold the rows.
+        conn.execute(
+            f'CREATE TABLE "{temp_table}" ('
+            f'  timestamp VARCHAR, '
+            f'  severity  VARCHAR, '
+            f'  user_id   VARCHAR, '
+            f'  message   VARCHAR'
+            f')'
+        )
+
+        # Bulk-insert all records via executemany with positional parameters.
+        rows = [
+            (r.timestamp, r.severity, r.user_id, r.message)
+            for r in records
+        ]
+        conn.executemany(
+            f'INSERT INTO "{temp_table}" VALUES (?, ?, ?, ?)',
+            rows,
+        )
+
+        # Create the view in the named schema pointing at the staging table.
+        conn.execute(
+            f'CREATE VIEW "{view_name}".log_entries AS SELECT * FROM "{temp_table}"'
+        )
+        logger.debug(
+            'Registered log view %s.log_entries with %d records for session %s',
+            view_name, len(records), session_id,
+        )
 
     def execute(self, session_id: str, sql: str) -> QueryResult:
         """Execute a sanitized SQL query. (Task 3.6)"""

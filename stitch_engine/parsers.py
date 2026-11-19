@@ -96,3 +96,26 @@ class Log_Parser:
         except Exception:  # noqa: BLE001
             pass
         return records
+
+    def parse_file(self, path: Path) -> tuple[list[LogRecord], Optional[str]]:
+        """Read a .log file and parse it into LogRecord instances.
+
+        Args:
+            path: Filesystem path to the .log file.
+
+        Returns:
+            A tuple of (records, warning_or_none).
+            warning_or_none is a non-empty string when no parseable lines
+            were found (empty file, all-whitespace file); None otherwise.
+        """
+        try:
+            text = path.read_text(encoding='utf-8', errors='replace')
+        except OSError as e:
+            return [], f'Error reading file: {e}'
+
+        records = self.parse(text)
+
+        if not records:
+            return [], f'Warning: no parseable lines found in {path.name}'
+
+        return records, None

@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Auto-Test on stitch_engine Save",
+      "trigger": "PostFileSave",
+      "matcher": "stitch_engine/.*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "cd \"$KIRO_WORKSPACE_ROOT\" && python -m pytest tests/ --tb=short -q 2>&1"
+      }
+    }
+  ]
+}

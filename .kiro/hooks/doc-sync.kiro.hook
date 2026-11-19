@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Doc Sync on Core Module Save",
+      "trigger": "PostFileSave",
+      "matcher": "stitch_engine/(connector|nl_translator|views)\\.py$",
+      "action": {
+        "type": "agent",
+        "prompt": "A core backend module was just saved. Read the current state of stitch_engine/connector.py, stitch_engine/nl_translator.py, and stitch_engine/views.py (whichever exist), then update ARCHITECTURE.md in the workspace root to reflect: (1) the current DuckDB_Connector and Query_Sanitizer class signatures and their public methods, (2) all REST and WebSocket API endpoints defined in views.py with their HTTP methods, URL paths, request/response shapes, and auth requirements, (3) the current MCP tool schema (name, description, inputSchema, outputSchema) as derived from the MCP bridge views, (4) the NL_Translator.translate() signature and the LLM/prompt strategy it uses. Preserve any sections in ARCHITECTURE.md that do not relate to these four topics. If ARCHITECTURE.md does not exist, create it with a standard header before writing these sections."
+      }
+    }
+  ]
+}

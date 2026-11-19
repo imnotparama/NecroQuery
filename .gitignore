@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/mediafiles/
+
+# Session upload temp dirs (runtime-generated, never committed)
+session_uploads/
+/tmp/
+
+# DuckDB in-memory (no persistent file, but guard against accidental creation)
+*.duckdb
+*.duckdb.wal
+
+# Testing / coverage
+.pytest_cache/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+nosetests.xml
+test-results/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node (not used, but guard against accidental init)
+node_modules/
+npm-debug.log*
+
+# --- .kiro/ is INTENTIONALLY TRACKED ---
+# Do NOT add .kiro/ here.
+# specs/, steering/, hooks/, and agents/ must all be committed.

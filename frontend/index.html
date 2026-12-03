@@ -3,11 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NecroQuery</title>
-  <!-- Styles and scripts served from Django staticfiles — no external CDNs. -->
+  <title>NecroQuery 💀</title>
+
+  <!-- All assets served from Django staticfiles — no external CDNs -->
+  <link rel="stylesheet" href="/static/css/win95.css" />
+  <link rel="stylesheet" href="/static/css/crt.css" />
+
+  <script type="module" src="/static/js/window_manager.js"></script>
+  <script type="module" src="/static/js/taskbar.js"></script>
+  <script type="module" src="/static/js/ws_client.js"></script>
+  <script type="module" src="/static/js/upload_window.js"></script>
+  <script type="module" src="/static/js/query_terminal.js"></script>
+  <script type="module" src="/static/js/autopsy_window.js"></script>
+  <script type="module" src="/static/js/heartbeat_monitor.js"></script>
+  <script type="module" src="/static/js/export.js"></script>
 </head>
 <body>
-  <!-- NecroQuery Win95-themed shell — full implementation in task 9. -->
+
+  <!-- Boot screen: shown until WebSocket connects -->
+  <div id="boot-screen">
+    <pre id="boot-logo" aria-label="NecroQuery logo">
+███╗   ██╗███████╗ ██████╗██████╗  ██████╗  ██████╗ ██╗   ██╗███████╗██████╗ ██╗   ██╗
+████╗  ██║██╔════╝██╔════╝██╔══██╗██╔═══██╗██╔═══██╗██║   ██║██╔════╝██╔══██╗╚██╗ ██╔╝
+██╔██╗ ██║█████╗  ██║     ██████╔╝██║   ██║██║   ██║██║   ██║█████╗  ██████╔╝ ╚████╔╝ 
+██║╚██╗██║██╔══╝  ██║     ██╔══██╗██║   ██║██║▄▄ ██║██║   ██║██╔══╝  ██╔══██╗  ╚██╔╝  
+██║ ╚████║███████╗╚██████╗██║  ██║╚██████╔╝╚██████╔╝╚██████╔╝███████╗██║  ██║   ██║   
+╚═╝  ╚═══╝╚══════╝ ╚═════╝╚═╝  ╚═╝ ╚═════╝  ╚══▀▀═╝  ╚═════╝ ╚══════╝╚═╝  ╚═╝   ╚═╝  
+    </pre>
+    <p id="boot-status">Connecting...</p>
+  </div>
+
+  <!-- Main desktop area: window panels live here -->
+  <div id="desktop"></div>
+
+  <!-- Win95-style taskbar fixed to the bottom -->
+  <div id="taskbar">
+    <span id="taskbar-brand">NecroQuery 💀</span>
+
+    <div id="taskbar-buttons"></div>
+
+    <div id="taskbar-actions">
+      <button id="btn-demo" class="taskbar-btn">📀 Demo Mode</button>
+      <button id="btn-upload" class="taskbar-btn">📁 Upload Files</button>
+    </div>
+
+    <div id="taskbar-clock"></div>
+  </div>
+
   <noscript>NecroQuery requires JavaScript.</noscript>
 </body>
 </html>

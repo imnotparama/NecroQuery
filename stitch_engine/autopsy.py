@@ -1,18 +1,28 @@
-"""
-stitch_engine/autopsy.py
-Owns: Autopsy_Tool class, Snapshot dataclass, DiffEntry dataclass, AutopsyDiff dataclass.
-
-Responsibilities:
-- Save named snapshots of session schema metadata and log severity counts.
-- Diff two snapshots to produce a structured AutopsyDiff.
-- Identify error spikes (severity count delta > +10).
-"""
+"""stitch_engine/autopsy.py"""
 from __future__ import annotations
-
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional
-
 from .connector import SchemaInfo
 
-# TODO: implement Autopsy_Tool, Snapshot, DiffEntry, AutopsyDiff
+@dataclass
+class Snapshot:
+    name: str
+    timestamp: datetime
+    schemas: list[SchemaInfo] = field(default_factory=list)
+    log_severity_counts: dict[str, dict[str, int]] = field(default_factory=dict)
+
+@dataclass
+class DiffEntry:
+    category: str
+    item_name: str
+    detail: str = ''
+
+@dataclass
+class AutopsyDiff:
+    snapshot_a_name: str
+    snapshot_b_name: str
+    added_items: list[DiffEntry] = field(default_factory=list)
+    removed_items: list[DiffEntry] = field(default_factory=list)
+    changed_items: list[DiffEntry] = field(default_factory=list)
+    error_spikes: list[DiffEntry] = field(default_factory=list)
+    log_deltas: dict[tuple[str, str], int] = field(default_factory=dict)

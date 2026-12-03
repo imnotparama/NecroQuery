@@ -1,18 +1,13 @@
-"""
-stitch_engine/nl_translator.py
-Owns: NL_Translator class, TranslationResult dataclass.
-
-Responsibilities:
-- Convert plain-English prompts into DuckDB-compatible SQL SELECT queries.
-- Include all mounted table/view/column names as context in the LLM prompt.
-- Return a structured TranslationResult — never a bare string or exception.
-- Never produce a partial or syntactically invalid SQL string.
-"""
+"""stitch_engine/nl_translator.py"""
 from __future__ import annotations
-
 from dataclasses import dataclass
 from typing import Optional
-
 from .connector import SchemaInfo
 
-# TODO: implement NL_Translator, TranslationResult
+@dataclass
+class TranslationResult:
+    sql: Optional[str] = None
+    error: Optional[str] = None
+    @property
+    def success(self) -> bool:
+        return self.sql is not None

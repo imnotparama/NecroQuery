@@ -1,25 +1,23 @@
-"""
-stitch_engine/session_registry.py
-Owns: SessionRegistry singleton, SessionRecord dataclass.
-
-Responsibilities:
-- Create, retrieve, touch, and terminate sessions.
-- Each session owns a DuckDB connection, a tmp directory, and a snapshots dict.
-- Background asyncio sweep terminates sessions inactive for >= 30 minutes.
-- Termination deletes the tmp directory within 5 seconds.
-"""
+"""stitch_engine/session_registry.py"""
 from __future__ import annotations
-
-import asyncio
-import shutil
-import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
-
-from django.conf import settings
-
+from typing import TYPE_CHECKING
 from .connector import DuckDB_Connector
 
-# TODO: implement SessionRegistry, SessionRecord
+if TYPE_CHECKING:
+    from .autopsy import Snapshot
+
+@dataclass
+class SessionRecord:
+    session_id: str
+    channel_name: str
+    tmp_dir: Path
+    connector: DuckDB_Connector
+    snapshots: dict[str, 'Snapshot'] = field(default_factory=dict)
+    sqlite_count: int = 0
+    log_count: int = 0
+    last_active: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+
+_sessions: dict[str, SessionRecord] = {}

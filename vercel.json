@@ -13,6 +13,7 @@
   ],
   "env": {
     "DJANGO_SETTINGS_MODULE": "necroquery.settings",
-    "DEBUG": "False"
+    "DEBUG": "True",
+    "VERCEL": "1"
   }
 }

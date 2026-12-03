@@ -1,24 +1,30 @@
 /**
- * ws_client.js — HTTP polling client (Vercel-compatible)
- * Replaces WebSocket with /api/sessions/create/ + /poll/ + /send/
- * Same public API: send(type, payload) and onMessage(type, handler)
+ * ws_client.js — HTTP polling transport (Vercel & local ASGI/WSGI compatible)
+ * Supports multiple listeners per message type and automatic session recovery.
  * ES2020+, no external libraries.
  */
 
+/** @type {Map<string, Set<Function>>} */
 const handlers = new Map();
 
 export function onMessage(type, handler) {
-  handlers.set(type, handler);
+  if (!handlers.has(type)) {
+    handlers.set(type, new Set());
+  }
+  handlers.get(type).add(handler);
 }
 
 let _sessionId = null;
 let _polling = false;
+let _demoActive = false;
 
 const bootScreen = document.getElementById('boot-screen');
 const bootStatus = document.getElementById('boot-status');
 const desktop    = document.getElementById('desktop');
 
-function setStatus(text) { if (bootStatus) bootStatus.textContent = text; }
+function setStatus(text) {
+  if (bootStatus) bootStatus.textContent = text;
+}
 
 function showDesktop() {
   if (bootScreen) bootScreen.style.display = 'none';
@@ -26,31 +32,80 @@ function showDesktop() {
 }
 
 function dispatch(msg) {
-  const h = handlers.get(msg.type);
-  if (h) h(msg);
-  else console.warn('unhandled message:', msg.type);
+  if (!msg || !msg.type) return;
+  const set = handlers.get(msg.type);
+  if (set && set.size > 0) {
+    for (const h of set) {
+      try {
+        h(msg);
+      } catch (err) {
+        console.error(`handler error for ${msg.type}:`, err);
+      }
+    }
+  } else {
+    console.warn('unhandled message:', msg.type);
+  }
+}
+
+async function _recreateSession() {
+  const res = await fetch('/api/sessions/create/', { method: 'POST' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  _sessionId = data.session_id;
+  window.NQ_SESSION_ID = _sessionId;
+  if (_demoActive) {
+    await fetch(`/api/sessions/${_sessionId}/send/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'demo_mode' }),
+    });
+  }
 }
 
 export async function send(type, payload = {}) {
   if (!_sessionId) return;
+  if (type === 'demo_mode') _demoActive = true;
   try {
-    await fetch(`/api/sessions/${_sessionId}/send/`, {
+    let res = await fetch(`/api/sessions/${_sessionId}/send/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type, ...payload }),
     });
-    await _poll();  // immediate poll to get response
-  } catch (e) { console.error('send error:', e); }
+    if (res.status === 404) {
+      await _recreateSession();
+      res = await fetch(`/api/sessions/${_sessionId}/send/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, ...payload }),
+      });
+    }
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.messages) && data.messages.length > 0) {
+        for (const msg of data.messages) dispatch(msg);
+        return;
+      }
+    }
+    await _poll();
+  } catch (e) {
+    console.error('send error:', e);
+  }
 }
 
 async function _poll() {
   if (!_sessionId) return;
   try {
     const res = await fetch(`/api/sessions/${_sessionId}/poll/`);
+    if (res.status === 404) {
+      await _recreateSession();
+      return;
+    }
     if (!res.ok) return;
     const data = await res.json();
     for (const msg of (data.messages ?? [])) dispatch(msg);
-  } catch (e) { /* ignore network errors */ }
+  } catch {
+    /* ignore transient poll errors */
+  }
 }
 
 function _startPolling() {
@@ -59,7 +114,7 @@ function _startPolling() {
   (async function loop() {
     if (!_polling) return;
     await _poll();
-    setTimeout(loop, 500);
+    setTimeout(loop, 2500);
   })();
 }
 

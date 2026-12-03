@@ -120,7 +120,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return
         schemas = await asyncio.to_thread(rec.connector.get_schema, self.session_id)
         from .nl_translator import NL_Translator
-        result = await asyncio.to_thread(NL_Translator().translate, prompt, schemas, [])
+        log_views = await asyncio.to_thread(rec.connector.get_log_views, self.session_id)
+        result = await asyncio.to_thread(NL_Translator().translate, prompt, schemas, log_views)
         if result.error or not result.sql:
             await self.send_error(result.error or 'Could not generate SQL')
             return
@@ -212,13 +213,15 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if errors:
             await self.send_error(' | '.join(errors))
         else:
-            await self.send_json({
-                'type': 'result',
-                'columns': ['message'],
-                'rows': [['✅ Demo loaded! Try: SELECT * FROM store.orders LIMIT 20']],
-                'truncated': False, 'total_rows': 1, 'duration_ms': 0
-            })
-        await self.send_heartbeat()
+            demo_sql = (
+                'SELECT c.id, c.name, c.email, o.status, o.total_price, l.severity, l.message '
+                'FROM store.customers c '
+                'JOIN store.orders o ON c.id = o.customer_id '
+                "JOIN payment_gateway.log_entries l ON l.user_id = ('u00' || CAST(c.id AS VARCHAR)) "
+                "WHERE l.severity IN ('ERROR', 'FATAL') LIMIT 25"
+            )
+            await self.send_json({'type': 'demo_query', 'sql': demo_sql})
+            await self.handle_query({'sql': demo_sql})
 
     async def send_json(self, data):
         await self.send(text_data=json.dumps(data))
@@ -227,12 +230,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send_json({'type': 'error', 'message': message})
 
     async def send_heartbeat(self):
-        total = self._query_count + self._error_count
-        if total == 0:
+        rec = registry.get(self.session_id)
+        try:
+            health = rec.connector.get_parser_health(self.session_id) if rec else 'GREEN'
+        except Exception:
             health = 'GREEN'
-        else:
-            rate = self._error_count / total
-            health = 'RED' if rate > 0.5 else 'AMBER' if rate > 0.1 else 'GREEN'
         await self.send_json({
             'type': 'heartbeat',
             'metrics': {

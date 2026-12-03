@@ -33,5 +33,7 @@ export function exportRollbackSQL(columns, rows, tableName = 'exported_data', fi
   URL.revokeObjectURL(url);
 }
 
-window.NQ_exportCSV = exportCSV;
-window.NQ_exportSQL = exportRollbackSQL;
+if (typeof window !== 'undefined') {
+  window.NQ_exportCSV = exportCSV;
+  window.NQ_exportSQL = exportRollbackSQL;
+}

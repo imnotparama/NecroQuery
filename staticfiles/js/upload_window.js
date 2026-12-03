@@ -1,73 +1,104 @@
 /**
  * upload_window.js
- * Win95-style file upload window for NecroQuery.
+ * Win95-style file upload & schema tree window for NecroQuery.
  * ES2020+ — no external libraries, no transpilation.
- *
- * Listens for the 'open-upload-window' custom event (dispatched by taskbar.js
- * when "📁 Upload Files" is clicked) and creates a draggable window that lets
- * the user upload .sqlite, .db, or .log files via POST /api/upload/.
  */
 
 import { createWindow } from './window_manager.js';
-
-// ─── Constants ───────────────────────────────────────────────────────────────
+import { onMessage } from './ws_client.js';
 
 const ALLOWED_EXTENSIONS = new Set(['.sqlite', '.db', '.log']);
 const MAX_BYTES = 100 * 1024 * 1024; // 100 MB
 
-// ─── Window HTML ─────────────────────────────────────────────────────────────
+let latestSchema = { schema: [], log_views: [] };
 
 const uploadHTML = `
 <div class="win95-panel" style="margin-bottom:6px">
   <strong>Stitch Upload</strong><br>
-  <small>Accepts: .sqlite, .db, .log — max 100 MB each</small>
+  <small>Accepts: .sqlite, .db, .log — max 100 MB each (up to 5 per type)</small>
 </div>
-<div id="upload-drop-zone" class="win95-inset" style="min-height:80px;text-align:center;padding:16px;cursor:pointer">
+<div id="upload-drop-zone" class="win95-inset" style="min-height:64px;text-align:center;padding:12px;cursor:pointer">
   Drop files here or click to browse
 </div>
 <input type="file" id="upload-file-input" multiple accept=".sqlite,.db,.log" style="display:none">
-<div id="upload-status" style="margin-top:6px;font-size:11px"></div>
 <div style="margin-top:6px;display:flex;gap:4px">
   <button class="win95-btn" id="btn-browse-files">Browse…</button>
 </div>
+<div id="upload-status" style="margin-top:6px;font-size:11px"></div>
+<div class="win95-panel" style="margin-top:6px">
+  <strong>Mounted Schemas &amp; Logs</strong>
+  <div id="upload-schema-tree" class="win95-inset" style="margin-top:4px;max-height:140px;overflow:auto;font-size:11px">
+    <em style="color:#666">No files mounted yet.</em>
+  </div>
+</div>
 `;
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
-/**
- * Return the lowercased file extension including the leading dot,
- * e.g. "photo.DB" → ".db".
- * @param {string} name
- * @returns {string}
- */
 function getExtension(name) {
   const dot = name.lastIndexOf('.');
   return dot === -1 ? '' : name.slice(dot).toLowerCase();
 }
 
-/**
- * Append a status line to the #upload-status element inside the window.
- * @param {HTMLElement} statusEl
- * @param {string} html
- */
 function appendStatus(statusEl, html) {
   const line = document.createElement('div');
   line.innerHTML = html;
   statusEl.appendChild(line);
 }
 
-// ─── Upload logic ─────────────────────────────────────────────────────────────
+function renderSchemaTree(treeEl, data) {
+  if (!treeEl) return;
+  const schemas = data?.schema ?? [];
+  const logViews = data?.log_views ?? [];
 
-/**
- * Validate and upload each file in the FileList.
- * Writes per-file feedback into the #upload-status element found
- * inside the containing window body.
- *
- * @param {FileList|File[]} files
- * @param {HTMLElement}     windowEl  The window root element returned by createWindow.
- */
+  if (!schemas.length && !logViews.length) {
+    treeEl.innerHTML = '<em style="color:#666">No files mounted yet.</em>';
+    return;
+  }
+
+  const parts = [];
+  for (const ns of schemas) {
+    if (!ns.tables?.length) {
+      parts.push(
+        `<div><strong>🗄 ${escapeHtml(ns.namespace)}</strong> <em style="color:#666">(no tables)</em></div>`
+      );
+      continue;
+    }
+    const tablesHtml = ns.tables
+      .map((t) => {
+        const colsHtml = (t.columns ?? [])
+          .map((c) => `<li><code>${escapeHtml(c.name)}</code> <span style="color:#555">(${escapeHtml(c.type)})</span></li>`)
+          .join('');
+        return `<details open style="margin-left:12px"><summary>📋 ${escapeHtml(ns.namespace)}.${escapeHtml(t.name)}</summary><ul style="margin-left:16px;list-style:none">${colsHtml}</ul></details>`;
+      })
+      .join('');
+    parts.push(`<details open><summary><strong>🗄 ${escapeHtml(ns.namespace)}</strong></summary>${tablesHtml}</details>`);
+  }
+
+  for (const lv of logViews) {
+    parts.push(
+      `<details open><summary><strong>📜 ${escapeHtml(lv)}.log_entries</strong></summary>` +
+      `<ul style="margin-left:16px;list-style:none">` +
+      `<li><code>timestamp</code> <span style="color:#555">(VARCHAR)</span></li>` +
+      `<li><code>severity</code> <span style="color:#555">(VARCHAR)</span></li>` +
+      `<li><code>user_id</code> <span style="color:#555">(VARCHAR)</span></li>` +
+      `<li><code>message</code> <span style="color:#555">(VARCHAR)</span></li>` +
+      `</ul></details>`
+    );
+  }
+
+  treeEl.innerHTML = parts.join('');
+}
+
 async function uploadFiles(files, windowEl) {
   const statusEl = windowEl.querySelector('#upload-status');
+  const treeEl   = windowEl.querySelector('#upload-schema-tree');
   if (!statusEl) return;
 
   const sessionId = window.NQ_SESSION_ID ?? null;
@@ -82,7 +113,7 @@ async function uploadFiles(files, windowEl) {
     if (!ALLOWED_EXTENSIONS.has(ext)) {
       appendStatus(
         statusEl,
-        `❌ <em>${file.name}</em>: unsupported file type "${ext}" (allowed: .sqlite, .db, .log)`
+        `❌ <em>${escapeHtml(file.name)}</em>: unsupported file type "${escapeHtml(ext)}" (allowed: .sqlite, .db, .log)`
       );
       continue;
     }
@@ -91,7 +122,7 @@ async function uploadFiles(files, windowEl) {
       const mb = (file.size / (1024 * 1024)).toFixed(1);
       appendStatus(
         statusEl,
-        `❌ <em>${file.name}</em>: file is ${mb} MB — maximum is 100 MB`
+        `❌ <em>${escapeHtml(file.name)}</em>: file is ${mb} MB — maximum is 100 MB`
       );
       continue;
     }
@@ -100,7 +131,7 @@ async function uploadFiles(files, windowEl) {
     formData.append('file', file);
     formData.append('session_id', sessionId);
 
-    appendStatus(statusEl, `⏳ Uploading <em>${file.name}</em>…`);
+    appendStatus(statusEl, `⏳ Uploading <em>${escapeHtml(file.name)}</em>…`);
 
     try {
       const response = await fetch('/api/upload/', {
@@ -108,40 +139,55 @@ async function uploadFiles(files, windowEl) {
         body: formData,
       });
 
-      // Remove the "uploading…" line we just added.
       statusEl.lastElementChild?.remove();
 
       if (response.ok) {
-        appendStatus(statusEl, `✅ <em>${file.name}</em> loaded`);
-        document.dispatchEvent(new CustomEvent('schema-updated'));
+        const json = await response.json();
+        if (json.warning) {
+          appendStatus(statusEl, `⚠️ <em>${escapeHtml(file.name)}</em>: ${escapeHtml(json.warning)}`);
+        } else {
+          appendStatus(statusEl, `✅ <em>${escapeHtml(file.name)}</em> loaded`);
+        }
+        latestSchema = {
+          schema: json.schema ?? latestSchema.schema,
+          log_views: json.log_views ?? latestSchema.log_views,
+        };
+        renderSchemaTree(treeEl, latestSchema);
+        document.dispatchEvent(new CustomEvent('schema-updated', { detail: latestSchema }));
       } else {
         let reason = `HTTP ${response.status}`;
         try {
           const json = await response.json();
           reason = json?.error ?? json?.detail ?? reason;
         } catch {
-          // Response body was not JSON — keep the HTTP status text.
+          // Non-JSON response
         }
-        appendStatus(statusEl, `❌ <em>${file.name}</em>: ${reason}`);
+        appendStatus(statusEl, `❌ <em>${escapeHtml(file.name)}</em>: ${escapeHtml(reason)}`);
       }
     } catch (err) {
       statusEl.lastElementChild?.remove();
-      appendStatus(statusEl, `❌ <em>${file.name}</em>: network error — ${err.message}`);
+      appendStatus(statusEl, `❌ <em>${escapeHtml(file.name)}</em>: network error — ${escapeHtml(err.message)}`);
     }
   }
 }
 
-// ─── Event: open-upload-window ────────────────────────────────────────────────
+onMessage('schema_update', (msg) => {
+  latestSchema = {
+    schema: msg.schema ?? [],
+    log_views: msg.log_views ?? [],
+  };
+  const treeEl = document.getElementById('upload-schema-tree');
+  renderSchemaTree(treeEl, latestSchema);
+});
 
 document.addEventListener('open-upload-window', () => {
   const windowEl = createWindow('upload', '📁 Stitch Upload', uploadHTML, {
-    width: 400,
-    height: 300,
+    width: 440,
+    height: 400,
   });
 
-  // Wire interactions only on a fresh window (createWindow returns the
-  // existing element when the window is already open, with its listeners
-  // already attached).
+  renderSchemaTree(windowEl.querySelector('#upload-schema-tree'), latestSchema);
+
   if (windowEl.dataset.uploadWired) return;
   windowEl.dataset.uploadWired = 'true';
 
@@ -149,13 +195,9 @@ document.addEventListener('open-upload-window', () => {
   const fileInput = windowEl.querySelector('#upload-file-input');
   const btnBrowse = windowEl.querySelector('#btn-browse-files');
 
-  // ── Click drop-zone → open file picker ──────────────────────────────────
   dropZone?.addEventListener('click', () => fileInput?.click());
-
-  // ── Browse button → open file picker ───────────────────────────────────
   btnBrowse?.addEventListener('click', () => fileInput?.click());
 
-  // ── Drag-over highlight ─────────────────────────────────────────────────
   dropZone?.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.style.outline = '2px dashed #000080';
@@ -167,7 +209,6 @@ document.addEventListener('open-upload-window', () => {
     dropZone.style.background = '';
   });
 
-  // ── Drop files ──────────────────────────────────────────────────────────
   dropZone?.addEventListener('drop', (e) => {
     e.preventDefault();
     dropZone.style.outline = '';
@@ -176,11 +217,9 @@ document.addEventListener('open-upload-window', () => {
     if (files?.length) uploadFiles(files, windowEl);
   });
 
-  // ── File input change ───────────────────────────────────────────────────
   fileInput?.addEventListener('change', (e) => {
     const files = e.target.files;
     if (files?.length) uploadFiles(files, windowEl);
-    // Reset so the same file can be re-selected if needed.
     fileInput.value = '';
   });
 });

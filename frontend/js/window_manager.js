@@ -102,7 +102,7 @@ export function createWindow(id, title, contentHTML, options = {}) {
   controls.className = 'win95-title-controls';
 
   const btnMinimise = document.createElement('button');
-  btnMinimise.className = 'win95-btn win95-btn-minimise';
+  btnMinimise.className = 'win-btn win95-btn-minimise';
   btnMinimise.textContent = '_';
   btnMinimise.setAttribute('aria-label', `Minimise ${title}`);
   btnMinimise.addEventListener('click', (e) => {
@@ -111,7 +111,7 @@ export function createWindow(id, title, contentHTML, options = {}) {
   });
 
   const btnClose = document.createElement('button');
-  btnClose.className = 'win95-btn win95-btn-close';
+  btnClose.className = 'win-btn win95-btn-close';
   btnClose.textContent = '✕';
   btnClose.setAttribute('aria-label', `Close ${title}`);
   btnClose.addEventListener('click', (e) => {
@@ -166,6 +166,8 @@ export function createWindow(id, title, contentHTML, options = {}) {
     document.body.appendChild(el);
   }
 
+  // Register with taskbar if available.
+  taskbar?.addButton?.(id, title);
   bringToFront(id);
 
   return el;
@@ -206,6 +208,16 @@ export function restoreWindow(id) {
   state.minimised = false;
   bringToFront(id);
   taskbar?.updateButton(id, false);
+}
+
+export function toggleWindow(id) {
+  const state = windows.get(id);
+  if (!state) return;
+  if (state.minimised) {
+    restoreWindow(id);
+  } else {
+    minimiseWindow(id);
+  }
 }
 
 /**

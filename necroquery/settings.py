@@ -60,6 +60,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'frontend']
 
 # Use simple compressed storage — no filename hashing so index.html refs work
+WHITENOISE_USE_FINDERS = True
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
@@ -70,7 +71,10 @@ USE_TZ = True
 
 # NecroQuery-specific settings
 DUCKDB_ALLOWED_EXTENSIONS: list[str] = []
-NL_TRANSLATOR_BACKEND = os.environ.get('NL_TRANSLATOR_BACKEND', 'mock')
+NL_TRANSLATOR_BACKEND = os.environ.get(
+    'NL_TRANSLATOR_BACKEND',
+    'openai' if os.environ.get('OPENAI_API_KEY') else 'mock',
+)
 NL_TRANSLATOR_MODEL = os.environ.get('NL_TRANSLATOR_MODEL', 'gpt-4o-mini')
 NL_TRANSLATOR_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 

@@ -241,7 +241,7 @@ Implement NecroQuery as a Django ASGI backend with an in-process DuckDB engine, 
     - Push a `heartbeat` message after every query execution or error event.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-- [-] 10. Checkpoint — backend complete
+- [x] 10. Checkpoint — backend complete
   - Ensure all backend unit tests pass and the WebSocket consumer routes all message types correctly, ask the user if questions arise.
 
 - [x] 11. MCP Bridge endpoints (`views.py`)
@@ -390,13 +390,13 @@ Implement NecroQuery as a Django ASGI backend with an in-process DuckDB engine, 
     - Verify the log file contains ≥ 50 records including ≥ 10 ERROR entries with user_ids matching `users.id`.
     - _Requirements: 11.1, 11.5, 11.6_
 
-  - [ ] 20.2 Wire the "Demo Mode" button in `index.html` to send `{type: "demo_mode"}` over the WebSocket.
+  - [x] 20.2 Wire the "Demo Mode" button in `index.html` to send `{type: "demo_mode"}` over the WebSocket.
     - On `demo_query` message: pre-populate the Query_Terminal input field with the cross-source SQL from the design.
     - On `schema_update` following Demo Mode: Stitch_Upload_Window displays `store.sqlite` schema and `payment_gateway.log` patterns as if manually uploaded.
     - Verify the full sequence completes within 3 seconds (Requirement 11.1, 11.3).
     - _Requirements: 11.1, 11.3, 11.4_
 
-  - [ ] 20.3 Verify that all `stitch_engine` modules use relative imports exclusively (`from .parsers import LogRecord`, etc.) and that each module can be imported independently without `ImportError`.
+  - [-] 20.3 Verify that all `stitch_engine` modules use relative imports exclusively (`from .parsers import LogRecord`, etc.) and that each module can be imported independently without `ImportError`.
     - _Requirements: 13.3, 13.4_
 
   - [ ] 20.4 Verify that `frontend/index.html` and all JS/CSS files contain no references to external CDN URLs, no `<script src="...">` pointing to remote hosts, and no entries for React, Vue, Angular, Bootstrap, or Tailwind in `requirements.txt`.

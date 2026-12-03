@@ -115,6 +115,8 @@ DISALLOWED_KEYWORDS: frozenset[str] = frozenset({
     'DROP', 'DELETE', 'ATTACH', 'COPY', 'INSERT', 'UPDATE', 'CREATE', 'ALTER',
 })
 
+_LOAD_EXT_PATTERN: re.Pattern = re.compile(r'\bLOAD\s+([A-Za-z_][A-Za-z0-9_]*)', re.IGNORECASE)
+
 # File-system path traversal patterns
 _PATH_PATTERNS: list[tuple[str, re.Pattern]] = [
     ('windows_absolute_path', re.compile(r'[A-Za-z]:\\')),
@@ -178,10 +180,26 @@ class Query_Sanitizer:
                         offset=m.start(),
                     )
 
+            # Step 4: runtime LOAD <ext> extension allowlist guard
+            load_m = _LOAD_EXT_PATTERN.search(normalized)
+            if load_m:
+                ext_name = load_m.group(1)
+                allowed = set(getattr(settings, 'DUCKDB_ALLOWED_EXTENSIONS', []))
+                if ext_name not in allowed:
+                    self._log_rejection(session_id, sql, f'disallowed extension LOAD: {ext_name}')
+                    return SanitizationResult(
+                        status=SanitizationStatus.REJECTED,
+                        reason=f'Extension {ext_name!r} is not on the approved allowlist',
+                        offset=load_m.start(),
+                    )
+
             return SanitizationResult(status=SanitizationStatus.ALLOWED)
 
         except Exception:  # noqa: BLE001 — never raise
-            return SanitizationResult(status=SanitizationStatus.ALLOWED)
+            return SanitizationResult(
+                status=SanitizationStatus.REJECTED,
+                reason='Query sanitization failed',
+            )
 
     def _normalize(self, sql: str) -> str:
         """Strip SQL comments and collapse whitespace."""
@@ -226,6 +244,8 @@ class DuckDB_Connector:
         self._connections: dict[str, duckdb.DuckDBPyConnection] = {}
         # Maps session_id -> list[SchemaInfo] (mounted SQLite namespaces)
         self._schemas: dict[str, list[SchemaInfo]] = {}
+        # Maps session_id -> {view_name: {'total': int, 'unparsed': int}}
+        self._log_views: dict[str, dict[str, dict[str, int]]] = {}
 
     def create_session(self, session_id: str, tmp_dir: str) -> None:
         """Create a new in-memory DuckDB connection for the given session.
@@ -264,6 +284,7 @@ class DuckDB_Connector:
 
         self._connections[session_id] = conn
         self._schemas[session_id] = []
+        self._log_views[session_id] = {}
         logger.debug('DuckDB session created: %s', session_id)
 
     def _get_connection(self, session_id: str) -> duckdb.DuckDBPyConnection:
@@ -400,6 +421,10 @@ class DuckDB_Connector:
                 f"       ''::VARCHAR AS message "
                 f'WHERE FALSE'
             )
+            self._log_views.setdefault(session_id, {})[view_name] = {
+                'total': 0,
+                'unparsed': 0,
+            }
             logger.debug(
                 'Registered empty log view %s.log_entries for session %s',
                 view_name, session_id,
@@ -430,6 +455,11 @@ class DuckDB_Connector:
         conn.execute(
             f'CREATE VIEW "{view_name}".log_entries AS SELECT * FROM "{temp_table}"'
         )
+        unparsed_count = sum(1 for r in records if getattr(r, 'severity', '') == 'UNPARSED')
+        self._log_views.setdefault(session_id, {})[view_name] = {
+            'total': len(records),
+            'unparsed': unparsed_count,
+        }
         logger.debug(
             'Registered log view %s.log_entries with %d records for session %s',
             view_name, len(records), session_id,
@@ -538,6 +568,29 @@ class DuckDB_Connector:
         self._get_connection(session_id)  # validates session exists
         return list(self._schemas.get(session_id, []))
 
+    def get_log_views(self, session_id: str) -> list[str]:
+        """Return all registered log view stems for a session."""
+        self._get_connection(session_id)
+        return list(self._log_views.get(session_id, {}).keys())
+
+    def get_parser_health(self, session_id: str) -> str:
+        """Compute parser health ('GREEN', 'AMBER', 'RED') from UNPARSED ratio."""
+        self._get_connection(session_id)
+        views = self._log_views.get(session_id, {})
+        if not views:
+            return 'GREEN'
+        worst_pct = 0.0
+        for stats in views.values():
+            total = stats.get('total', 0)
+            unparsed = stats.get('unparsed', 0)
+            if total > 0:
+                worst_pct = max(worst_pct, (unparsed / total) * 100.0)
+        if worst_pct > 10.0:
+            return 'RED'
+        if worst_pct >= 1.0:
+            return 'AMBER'
+        return 'GREEN'
+
     def close_session(self, session_id: str) -> None:
         """Close and remove a session's DuckDB connection and schema metadata.
 
@@ -548,6 +601,7 @@ class DuckDB_Connector:
         """
         conn = self._connections.pop(session_id, None)
         self._schemas.pop(session_id, None)
+        self._log_views.pop(session_id, None)
         if conn is not None:
             try:
                 conn.close()

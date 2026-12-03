@@ -185,6 +185,7 @@ body {
   padding: 20px;
 }
 #boot-screen pre { font-size: clamp(4px, 1vw, 11px); line-height: 1.2; color: #00cc00; }
+#boot-screen #boot-status,
 #boot-screen .boot-status { margin-top: 20px; font-size: 14px; animation: blink 1s step-end infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 

@@ -243,3 +243,50 @@ class TestDuckDBConnector:
         assert len(schemas) == 1
         assert schemas[0].namespace == "data"
         assert "records" in schemas[0].table_names()
+
+
+# ---------------------------------------------------------------------------
+# Security & Architecture tests (Tasks 19.4 & 20.3–20.4)
+# ---------------------------------------------------------------------------
+
+class TestSecurityAndArchitecture:
+
+    @pytest.mark.parametrize("payload", [
+        "SELECT * FROM read_csv('C:\\Windows\\win.ini')",
+        "SELECT * FROM read_csv('/etc/passwd')",
+        "SELECT * FROM read_csv('../../secret.csv')",
+        "SELECT * FROM read_csv('..\\..\\secret.csv')",
+        "SELECT * FROM read_csv('%2e%2e/secret.csv')",
+        "SELECT * FROM read_csv('~/secret.csv')",
+    ])
+    def test_all_six_path_traversal_patterns_rejected_and_redacted(self, payload, caplog):
+        with caplog.at_level("WARNING", logger="stitch_engine.connector"):
+            res = sanitizer.sanitize(payload, session_id="sec-test")
+        assert res.status == SanitizationStatus.REJECTED
+        assert res.offset is not None
+        assert "[REDACTED]" in caplog.text
+
+    def test_runtime_load_non_allowlisted_extension_rejected(self):
+        res = sanitizer.sanitize("LOAD httpfs", session_id="sec-test")
+        assert res.status == SanitizationStatus.REJECTED
+        assert "httpfs" in (res.reason or "")
+
+    def test_no_circular_imports_across_stitch_engine_modules(self):
+        import importlib
+        for mod in [
+            "stitch_engine.parsers",
+            "stitch_engine.connector",
+            "stitch_engine.nl_translator",
+            "stitch_engine.autopsy",
+        ]:
+            importlib.import_module(mod)
+
+    def test_frontend_has_no_external_cdns(self):
+        from pathlib import Path
+        frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+        for p in frontend_dir.rglob("*"):
+            if p.is_file() and p.suffix in (".html", ".css", ".js"):
+                txt = p.read_text(encoding="utf-8")
+                assert "https://" not in txt, f"External URL found in {p}"
+                assert "http://" not in txt, f"External URL found in {p}"
+

@@ -140,3 +140,170 @@ class MCPQueryView(View):
                 return JsonResponse({'error': qr.error}, status=422)
             response['result'] = {'columns': qr.columns, 'rows': qr.rows}
         return JsonResponse(response)
+
+# ─── HTTP Polling transport (Vercel-compatible alternative to WebSockets) ─────
+
+import threading as _threading
+from collections import defaultdict as _defaultdict
+
+_message_queues: dict = _defaultdict(list)
+_queue_lock = _threading.Lock()
+
+
+def push_message(session_id: str, msg: dict) -> None:
+    with _queue_lock:
+        q = _message_queues[session_id]
+        q.append(msg)
+        if len(q) > 100:
+            _message_queues[session_id] = q[-100:]
+
+
+def pop_messages(session_id: str) -> list:
+    with _queue_lock:
+        msgs = list(_message_queues.get(session_id, []))
+        _message_queues[session_id] = []
+        return msgs
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class SessionCreateView(View):
+    """POST /api/sessions/create/ — create session, return session_id"""
+    def post(self, request):
+        rec = registry.create('http-poll')
+        push_message(rec.session_id, {'type': 'connected', 'session_id': rec.session_id})
+        return JsonResponse({'session_id': rec.session_id})
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class PollView(View):
+    """GET /api/sessions/<session_id>/poll/ — drain pending messages"""
+    def get(self, request, session_id):
+        rec = registry.get(session_id)
+        if rec is None:
+            return JsonResponse({'error': 'session not found'}, status=404)
+        registry.touch(session_id)
+        return JsonResponse({'messages': pop_messages(session_id)})
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class SendView(View):
+    """POST /api/sessions/<session_id>/send/ — handle a client message"""
+
+    def post(self, request, session_id):
+        rec = registry.get(session_id)
+        if rec is None:
+            return JsonResponse({'error': 'session not found'}, status=404)
+        registry.touch(session_id)
+        try:
+            msg = _json.loads(request.body)
+        except Exception:
+            return JsonResponse({'error': 'invalid JSON'}, status=400)
+
+        t = msg.get('type', '')
+        dispatch = {
+            'query':          lambda: self._query(session_id, rec, msg),
+            'nl_query':       lambda: self._nl_query(session_id, rec, msg),
+            'confirm_nl':     lambda: self._query(session_id, rec, {'sql': msg.get('sql', '')}),
+            'save_snapshot':  lambda: self._save_snapshot(session_id, rec, msg),
+            'diff_snapshots': lambda: self._diff_snapshots(session_id, rec, msg),
+            'demo_mode':      lambda: self._demo_mode(session_id, rec),
+        }
+        fn = dispatch.get(t)
+        if fn:
+            fn()
+        else:
+            return JsonResponse({'error': f'unknown type: {t}'}, status=400)
+        return JsonResponse({'ok': True})
+
+    def _push(self, sid, msg):
+        push_message(sid, msg)
+
+    def _query(self, sid, rec, msg):
+        sql = msg.get('sql', '').strip()
+        if not sql:
+            self._push(sid, {'type': 'error', 'message': 'Empty query'}); return
+        san = Query_Sanitizer().sanitize(sql, sid)
+        if san.is_rejected:
+            self._push(sid, {'type': 'error', 'message': san.reason}); return
+        result = rec.connector.execute(sid, sql)
+        if result.error:
+            self._push(sid, {'type': 'error', 'message': result.error})
+        else:
+            self._push(sid, {'type': 'result', 'columns': result.columns, 'rows': result.rows,
+                'truncated': result.truncated, 'total_rows': result.total_rows, 'duration_ms': result.duration_ms})
+        self._push(sid, {'type': 'heartbeat', 'metrics': {
+            'last_query_ms': getattr(result, 'duration_ms', 0),
+            'rows_stitched': getattr(result, 'total_rows', 0),
+            'error_count': 1 if result.error else 0,
+            'parser_health': 'RED' if result.error else 'GREEN',
+        }})
+
+    def _nl_query(self, sid, rec, msg):
+        prompt = msg.get('prompt', '').strip()
+        if not prompt:
+            self._push(sid, {'type': 'error', 'message': 'Empty prompt'}); return
+        from .nl_translator import NL_Translator
+        result = NL_Translator().translate(prompt, rec.connector.get_schema(sid), [])
+        if result.error or not result.sql:
+            self._push(sid, {'type': 'error', 'message': result.error or 'No SQL generated'}); return
+        self._push(sid, {'type': 'nl_preview', 'sql': result.sql})
+
+    def _save_snapshot(self, sid, rec, msg):
+        from .autopsy import autopsy_tool
+        name = msg.get('name', '').strip()
+        if not name:
+            self._push(sid, {'type': 'error', 'message': 'Name required'}); return
+        try:
+            snap = autopsy_tool.save_snapshot(sid, name, rec.connector)
+            rec.snapshots[name] = snap
+            self._push(sid, {'type': 'snapshot_saved', 'name': snap.name})
+        except ValueError as e:
+            self._push(sid, {'type': 'error', 'message': str(e)})
+
+    def _diff_snapshots(self, sid, rec, msg):
+        from .autopsy import autopsy_tool
+        a, b = rec.snapshots.get(msg.get('a','')), rec.snapshots.get(msg.get('b',''))
+        if not a: self._push(sid, {'type': 'error', 'message': f"Snapshot not found: {msg.get('a')}"}); return
+        if not b: self._push(sid, {'type': 'error', 'message': f"Snapshot not found: {msg.get('b')}"}); return
+        diff = autopsy_tool.diff(a, b)
+        def e(d): return {'kind':d.kind,'label':d.label,'detail':d.detail,'is_spike':d.is_spike}
+        self._push(sid, {'type': 'diff_result', 'diff': {
+            'error_spikes':[e(d) for d in diff.error_spikes],
+            'added_tables':[e(d) for d in diff.added_tables],
+            'removed_tables':[e(d) for d in diff.removed_tables],
+            'column_changes':[e(d) for d in diff.column_changes],
+            'log_deltas':[e(d) for d in diff.log_deltas],
+        }})
+
+    def _demo_mode(self, sid, rec):
+        from pathlib import Path
+        from django.conf import settings
+        from .parsers import Log_Parser
+        base = Path(settings.BASE_DIR) / 'demo_assets'
+        errors = []
+        sp = base / 'store.sqlite'
+        if sp.exists():
+            try:
+                rec.connector.attach_sqlite(sid, str(sp), 'store'); rec.sqlite_count += 1
+            except Exception as ex: errors.append(f'SQLite: {ex}')
+        else:
+            errors.append('Demo SQLite not found')
+        lp = base / 'payment_gateway.log'
+        if lp.exists():
+            try:
+                recs, _ = Log_Parser().parse_file(lp)
+                rec.connector.register_log_view(sid, recs, 'payment_gateway'); rec.log_count += 1
+            except Exception as ex: errors.append(f'Log: {ex}')
+        else:
+            errors.append('Demo log not found')
+        schemas = rec.connector.get_schema(sid)
+        self._push(sid, {'type': 'schema_update', 'schema': [
+            {'namespace': s.namespace, 'tables': [{'name': t.name, 'columns': [
+                {'name': c.name, 'type': c.type} for c in t.columns]} for t in s.tables]}
+            for s in schemas], 'log_views': ['payment_gateway']})
+        if errors:
+            self._push(sid, {'type': 'error', 'message': ' | '.join(errors)})
+        else:
+            self._push(sid, {'type': 'result', 'columns': ['message'],
+                'rows': [['✅ Demo loaded! Try: SELECT * FROM store.orders LIMIT 20']],
+                'truncated': False, 'total_rows': 1, 'duration_ms': 0})

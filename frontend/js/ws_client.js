@@ -1,149 +1,88 @@
 /**
- * ws_client.js — WebSocket client for NecroQuery
- *
- * Responsibilities:
- *  - Connect to ws(s)://<host>/ws/session/ on page load
- *  - Auto-reconnect with exponential backoff (1 s → 2 s → 4 s → 8 s, max 30 s)
- *  - Dispatch incoming JSON messages to registered handlers by `type`
- *  - Expose send(type, payload) and onMessage(type, handler)
- *  - Hide #boot-screen / show desktop on first successful connect
- *  - Update #boot-status text to reflect connection state
- *
- * ES2020+ — no external libraries, no transpilation.
- * type="module" — imported by index.html.
+ * ws_client.js — HTTP polling client (Vercel-compatible)
+ * Replaces WebSocket with /api/sessions/create/ + /poll/ + /send/
+ * Same public API: send(type, payload) and onMessage(type, handler)
+ * ES2020+, no external libraries.
  */
 
-// ─── WebSocket URL ────────────────────────────────────────────────────────────
-const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-const wsUrl = `${protocol}//${location.host}/ws/session/`;
-
-// ─── Handler registry ────────────────────────────────────────────────────────
-/** @type {Map<string, function>} */
 const handlers = new Map();
 
-// ─── Reconnect state ─────────────────────────────────────────────────────────
-let ws = null;
-let reconnectDelay = 1000; // milliseconds; doubles on each failure, capped at 30 s
-let reconnectTimer = null;
-
-// ─── DOM references ──────────────────────────────────────────────────────────
-const bootScreen  = document.getElementById('boot-screen');
-const bootStatus  = document.getElementById('boot-status');
-const desktop     = document.getElementById('desktop');
-
-// ─── Internal helpers ────────────────────────────────────────────────────────
-
-function setStatus(text) {
-  if (bootStatus) bootStatus.textContent = text;
+export function onMessage(type, handler) {
+  handlers.set(type, handler);
 }
+
+let _sessionId = null;
+let _polling = false;
+
+const bootScreen = document.getElementById('boot-screen');
+const bootStatus = document.getElementById('boot-status');
+const desktop    = document.getElementById('desktop');
+
+function setStatus(text) { if (bootStatus) bootStatus.textContent = text; }
 
 function showDesktop() {
   if (bootScreen) bootScreen.style.display = 'none';
   if (desktop)    desktop.style.display = '';
 }
 
-function showBootScreen(message) {
-  if (bootScreen) bootScreen.style.display = '';
-  if (desktop)    desktop.style.display = 'none';
-  setStatus(message);
+function dispatch(msg) {
+  const h = handlers.get(msg.type);
+  if (h) h(msg);
+  else console.warn('unhandled message:', msg.type);
 }
 
-function clearReconnectTimer() {
-  if (reconnectTimer !== null) {
-    clearTimeout(reconnectTimer);
-    reconnectTimer = null;
-  }
+export async function send(type, payload = {}) {
+  if (!_sessionId) return;
+  try {
+    await fetch(`/api/sessions/${_sessionId}/send/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, ...payload }),
+    });
+    await _poll();  // immediate poll to get response
+  } catch (e) { console.error('send error:', e); }
 }
 
-function scheduleReconnect() {
-  clearReconnectTimer();
-  showBootScreen(`Reconnecting in ${Math.round(reconnectDelay / 1000)} s…`);
-
-  reconnectTimer = setTimeout(() => {
-    reconnectTimer = null;
-    connect();
-  }, reconnectDelay);
-
-  // Exponential backoff: double delay, cap at 30 s.
-  reconnectDelay = Math.min(reconnectDelay * 2, 30_000);
+async function _poll() {
+  if (!_sessionId) return;
+  try {
+    const res = await fetch(`/api/sessions/${_sessionId}/poll/`);
+    if (!res.ok) return;
+    const data = await res.json();
+    for (const msg of (data.messages ?? [])) dispatch(msg);
+  } catch (e) { /* ignore network errors */ }
 }
 
-// ─── Connection ───────────────────────────────────────────────────────────────
+function _startPolling() {
+  if (_polling) return;
+  _polling = true;
+  (async function loop() {
+    if (!_polling) return;
+    await _poll();
+    setTimeout(loop, 500);
+  })();
+}
 
-function connect() {
+async function connect() {
   setStatus('Connecting…');
-
-  ws = new WebSocket(wsUrl);
-
-  ws.addEventListener('open', () => {
-    // Reset backoff on successful connection.
-    clearReconnectTimer();
-    reconnectDelay = 1000;
-
+  try {
+    const res = await fetch('/api/sessions/create/', { method: 'POST' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    _sessionId = data.session_id;
+    window.NQ_SESSION_ID = _sessionId;
     showDesktop();
-  });
-
-  ws.addEventListener('message', (event) => {
-    let msg;
-    try {
-      msg = JSON.parse(event.data);
-    } catch {
-      console.warn('ws_client: received non-JSON message:', event.data);
-      return;
-    }
-
-    const handler = handlers.get(msg.type);
-    if (handler) {
-      handler(msg);
-    } else {
-      console.warn('unhandled ws message:', msg.type);
-    }
-  });
-
-  ws.addEventListener('close', () => {
-    scheduleReconnect();
-  });
-
-  ws.addEventListener('error', () => {
-    // 'error' is always followed by 'close'; close handler drives reconnect.
-    // Update the status text so the user sees something meaningful.
-    setStatus('Connection error — reconnecting…');
-  });
-}
-
-// ─── Public API ───────────────────────────────────────────────────────────────
-
-/**
- * Register a handler for a specific incoming message type.
- * Only one handler per type; a second call replaces the first.
- *
- * @param {string}   type    - The `type` field of the incoming JSON message.
- * @param {function} handler - Called with the full parsed message object.
- */
-export function onMessage(type, handler) {
-  handlers.set(type, handler);
-}
-
-/**
- * Send a typed message to the server.
- * Silently drops the message if the WebSocket is not currently OPEN.
- *
- * @param {string} type    - The message type key.
- * @param {object} [payload={}] - Additional fields merged into the envelope.
- */
-export function send(type, payload = {}) {
-  if (ws?.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type, ...payload }));
+    _startPolling();
+    dispatch({ type: 'connected', session_id: _sessionId });
+  } catch (e) {
+    setStatus(`Connection failed: ${e.message} — retrying…`);
+    setTimeout(connect, 3000);
   }
 }
 
-// Store session_id from server's 'connected' message and open the terminal
 onMessage('connected', (msg) => {
-  if (msg.session_id) {
-    window.NQ_SESSION_ID = msg.session_id;
-  }
+  if (msg.session_id) window.NQ_SESSION_ID = msg.session_id;
   document.dispatchEvent(new CustomEvent('open-query-terminal'));
 });
 
-// ─── Initialise on module load ────────────────────────────────────────────────
 connect();

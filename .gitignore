@@ -30,7 +30,6 @@ ENV/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
-/staticfiles/
 /mediafiles/
 
 # Session upload temp dirs (runtime-generated, never committed)

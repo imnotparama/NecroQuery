@@ -81,9 +81,6 @@ function connect() {
     reconnectDelay = 1000;
 
     showDesktop();
-
-    // Notify any module that registered a 'connected' handler.
-    handlers.get('connected')?.({ type: 'connected' });
   });
 
   ws.addEventListener('message', (event) => {
@@ -139,6 +136,14 @@ export function send(type, payload = {}) {
     ws.send(JSON.stringify({ type, ...payload }));
   }
 }
+
+// Store session_id from server's 'connected' message and open the terminal
+onMessage('connected', (msg) => {
+  if (msg.session_id) {
+    window.NQ_SESSION_ID = msg.session_id;
+  }
+  document.dispatchEvent(new CustomEvent('open-query-terminal'));
+});
 
 // ─── Initialise on module load ────────────────────────────────────────────────
 connect();

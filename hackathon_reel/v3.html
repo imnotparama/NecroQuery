@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NecroQuery V3 — Bright &amp; Energetic Hackathon Reel</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      gap: 10px;
+    }
+    .bar {
+      width: 100%;
+      max-width: 1280px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 14px;
+      color: #059669;
+      margin-right: 6px;
+    }
+    button, select {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    button.play { background: #10b981; color: #fff; border-color: #059669; }
+    button.rec { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+    .scrub { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; font-size: 12px; font-weight: 700; }
+    input[type="range"] { flex: 1; accent-color: #10b981; }
+    canvas#stage {
+      background: #f8fafc;
+      max-width: 100%;
+      max-height: 80vh;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 20px 55px rgba(15, 23, 42, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span class="brand">⚡ NECROQUERY V3 (Bright Story Edition)</span>
+    <button id="playBtn" class="play">▶ Play</button>
+    <button id="restartBtn">⏮ Restart</button>
+    <select id="aspectSelect">
+      <option value="16:9">16:9 Widescreen (1920×1080)</option>
+      <option value="9:16">9:16 Vertical (1080×1920)</option>
+    </select>
+    <button id="capBtn">💬 Captions: ON</button>
+    <button id="exportBtn" class="rec">⬇ Export .webm</button>
+    <div class="scrub">
+      <span id="timeLabel">00:00</span>
+      <input id="scrubber" type="range" min="0" max="80" step="0.1" value="0" />
+    </div>
+  </div>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <script src="reel_v3.js"></script>
+</body>
+</html>

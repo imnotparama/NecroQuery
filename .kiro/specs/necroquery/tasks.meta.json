@@ -1,5 +1,26 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.5 Write property test for `Log_Parser` line-count invariant (Property 1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795111358223
+    },
+    "2.6 Write property test for log round-trip fidelity (Property 2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795111363714
+    },
+    "3.8 Write property test for sanitizer binary result (Property 3)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795111369296
+    },
+    "3.9 Write property test for disallowed keyword rejection (Property 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795111374620
+    },
+    "3.10 Write property test for safe query allowance (Property 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795111379704
+    }
+  },
   "executionHistory": {
     "1. Project scaffolding and dependency configuration": [
       {
@@ -16,6 +37,11 @@
         "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795107584241
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109497298
       }
     ],
     "2.1 Define the `LogRecord` dataclass with fields `timestamp: Optional[str]`, `severity: str`, `user_id: Optional[str]`, `message: str` as specified in the design data-models table.": [
@@ -23,6 +49,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106978883
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109502784
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109551081
       }
     ],
     "2.2 Implement `Log_Parser.parse(text: str) -> list[LogRecord]`": [
@@ -30,6 +66,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106979135
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109555298
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109612801
       }
     ],
     "2.3 Implement `Log_Parser.parse_file(path: Path) -> tuple[list[LogRecord], Optional[str]]`": [
@@ -37,6 +83,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106979266
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109618883
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109674291
       }
     ],
     "2.4 Implement `Pretty_Printer.format(records: list[LogRecord]) -> str`": [
@@ -44,6 +100,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106979448
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109679475
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109732331
       }
     ],
     "3.1 Define `SanitizationStatus` enum, `SanitizationResult` dataclass, `QueryResult` dataclass, and `SchemaInfo` dataclass as specified in the design interfaces.": [
@@ -51,6 +117,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106979590
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109739086
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109800676
       }
     ],
     "3.2 Implement `Query_Sanitizer.sanitize(sql: str) -> SanitizationResult`": [
@@ -58,6 +134,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106979703
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109805830
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110318194
       }
     ],
     "3.3 Implement `DuckDB_Connector.create_session(session_id, tmp_dir)`": [
@@ -65,6 +151,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106979812
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109811564
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110324074
       }
     ],
     "3.4 Implement `DuckDB_Connector.attach_sqlite(session_id, file_path, namespace) -> SchemaInfo`": [
@@ -72,6 +168,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106979933
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110329835
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110739320
       }
     ],
     "3.5 Implement `DuckDB_Connector.register_log_view(session_id, records, view_name)`": [
@@ -79,6 +185,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980045
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110335837
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110743504
       }
     ],
     "3.6 Implement `DuckDB_Connector.execute(session_id, sql) -> QueryResult`": [
@@ -86,6 +202,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980183
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110340260
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110749561
       }
     ],
     "3.7 Implement `DuckDB_Connector.get_schema` and `DuckDB_Connector.close_session`": [
@@ -93,6 +219,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980312
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110754169
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110836145
       }
     ],
     "4. Checkpoint — parsers and connector": [
@@ -100,6 +236,26 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980402
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289395189
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289456089
+      },
+      {
+        "executionId": "fdbe3763-b8c8-4849-b884-ba59721ac37c",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290530135
+      },
+      {
+        "executionId": "fdbe3763-b8c8-4849-b884-ba59721ac37c",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290572571
       }
     ],
     "5.1 Define `TranslationResult` dataclass with `sql: Optional[str]` and `error: Optional[str]`.": [
@@ -107,6 +263,26 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980499
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110842101
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289392692
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289395415
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289435913
       }
     ],
     "5.2 Implement `NL_Translator.translate(prompt, schema, log_views) -> TranslationResult`": [
@@ -114,6 +290,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980631
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289395545
+      },
+      {
+        "executionId": "fdbe3763-b8c8-4849-b884-ba59721ac37c",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290577424
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297108983
       }
     ],
     "6.1 Define `Snapshot`, `DiffEntry`, and `AutopsyDiff` dataclasses as specified in the design.": [
@@ -121,6 +312,26 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980733
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110848304
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289393978
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289395745
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289439268
       }
     ],
     "6.2 Implement `Autopsy_Tool.save_snapshot(session_id, name, connector) -> Snapshot`": [
@@ -128,6 +339,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980859
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289395871
+      },
+      {
+        "executionId": "fdbe3763-b8c8-4849-b884-ba59721ac37c",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290583732
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297115827
       }
     ],
     "6.3 Implement `Autopsy_Tool.diff(snapshot_a, snapshot_b) -> AutopsyDiff`": [
@@ -135,6 +361,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106980974
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289396030
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297124021
       }
     ],
     "6.4 Implement `Autopsy_Tool.get_snapshot(session_id, name) -> Optional[Snapshot]`": [
@@ -142,6 +378,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981098
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289396458
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297129175
       }
     ],
     "7.1 Define `SessionRecord` dataclass with all fields from the design: `session_id`, `channel_name`, `tmp_dir`, `connector`, `snapshots`, `sqlite_count`, `log_count`, `last_active`.": [
@@ -149,6 +395,26 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981225
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110856343
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289394868
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289396735
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289440968
       }
     ],
     "7.2 Implement `SessionRegistry.create(channel_name) -> SessionRecord`": [
@@ -156,6 +422,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981330
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289396979
+      },
+      {
+        "executionId": "fdbe3763-b8c8-4849-b884-ba59721ac37c",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290587894
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297120153
       }
     ],
     "7.3 Implement `SessionRegistry.get`, `SessionRegistry.touch`, and `SessionRegistry.terminate`": [
@@ -163,6 +444,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981469
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297124260
       }
     ],
     "7.4 Implement the background inactivity sweep task": [
@@ -170,6 +456,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981564
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289397371
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297129708
       }
     ],
     "8.1 Implement the `POST /api/upload/` view": [
@@ -177,6 +473,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981645
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289397644
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297137129
       }
     ],
     "8.2 Implement `GET /api/sessions/<id>/schema/` view": [
@@ -184,6 +490,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981732
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289397889
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297141810
       }
     ],
     "8.3 Wire `stitch_engine/urls.py` and include it in `necroquery/urls.py`.": [
@@ -191,6 +507,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981842
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289398059
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297142159
       }
     ],
     "9.1 Implement `SessionConsumer.connect()`": [
@@ -198,6 +524,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106981957
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289398226
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296394492
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297104014
       }
     ],
     "9.2 Implement `SessionConsumer.disconnect()`": [
@@ -205,6 +546,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982056
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289398563
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297146269
       }
     ],
     "9.3 Implement `SessionConsumer.receive()` dispatcher": [
@@ -212,6 +563,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982178
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289398768
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297146503
       }
     ],
     "9.4 Implement the `query` handler": [
@@ -219,6 +580,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982278
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289398929
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297151552
       }
     ],
     "9.5 Implement the `nl_query` handler and `confirm_nl` handler": [
@@ -226,6 +597,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982368
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289399109
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297151835
       }
     ],
     "9.6 Implement the `save_snapshot` and `diff_snapshots` handlers": [
@@ -233,6 +614,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982465
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289399254
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297152310
       }
     ],
     "9.7 Implement the Heartbeat Monitor state tracker inside the consumer": [
@@ -240,6 +631,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982613
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289399422
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297152637
       }
     ],
     "10. Checkpoint — backend complete": [
@@ -247,6 +648,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982707
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289399670
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297177708
       }
     ],
     "11.1 Implement `GET /api/mcp/tool-schema`": [
@@ -254,6 +665,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982805
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289399900
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297158858
       }
     ],
     "11.2 Implement `POST /api/mcp/query`": [
@@ -261,6 +682,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106982911
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289400086
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297163621
       }
     ],
     "12.1 Create a Python script (`demo_assets/generate_fixtures.py`) that produces `store.sqlite` and `payment_gateway.log`": [
@@ -268,6 +699,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983023
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289400214
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297164649
       }
     ],
     "12.2 Implement the `demo_mode` WebSocket handler in `consumers.py`": [
@@ -275,6 +716,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983143
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289400348
       }
     ],
     "13.1 Create `frontend/index.html`": [
@@ -282,6 +728,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983253
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289400494
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290657697
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296009143
       }
     ],
     "13.2 Create `frontend/css/win95.css`": [
@@ -289,6 +750,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983353
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289400669
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290661790
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296008945
       }
     ],
     "13.3 Create `frontend/css/crt.css`": [
@@ -296,6 +772,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983443
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289400949
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290666055
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296008477
       }
     ],
     "13.4 Create `frontend/js/window_manager.js`": [
@@ -303,6 +794,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983533
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289401287
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290669645
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296009412
       }
     ],
     "13.5 Create `frontend/js/taskbar.js`": [
@@ -310,6 +816,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983625
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289401438
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796290673911
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296009743
       }
     ],
     "14.1 Create `frontend/js/ws_client.js`": [
@@ -317,6 +838,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983742
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289401561
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296015627
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297165329
       }
     ],
     "14.2 Create `frontend/js/upload_window.js` and `Stitch_Upload_Window` HTML panel": [
@@ -324,6 +860,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983821
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289401722
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296019289
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297171304
       }
     ],
     "15.1 Create `frontend/js/query_terminal.js` and Query_Terminal HTML panel": [
@@ -331,6 +882,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983907
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289401845
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296025423
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297171714
       }
     ],
     "15.2 Create `frontend/js/export.js` and wire export buttons in Query_Terminal": [
@@ -338,6 +904,16 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106983993
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289402960
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297165859
       }
     ],
     "16. Frontend: `Autopsy_Window`": [
@@ -345,6 +921,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984102
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289403147
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296030124
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297172356
       }
     ],
     "17. Frontend: `Heartbeat_Monitor` widget": [
@@ -352,6 +943,21 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984256
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289403614
+      },
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296034584
+      },
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297172587
       }
     ],
     "18. Checkpoint — frontend complete": [
@@ -359,6 +965,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984370
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289403884
       }
     ],
     "19.1 Audit `DuckDB_Connector.create_session` to confirm `duckdb.connect(database=':memory:')` is used exclusively, `read_only`-equivalent settings are enforced, and no extension outside `DUCKDB_ALLOWED_EXTENSIONS` is loaded.": [
@@ -366,6 +977,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984480
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289404005
       }
     ],
     "19.2 Audit `Query_Sanitizer` path traversal patterns against all six token patterns in the design; add regression test for each pattern.": [
@@ -373,6 +989,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984591
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289404141
       }
     ],
     "19.3 Confirm that `POST /api/upload/` never includes the absolute `tmp_dir` path in any HTTP response or WebSocket message sent to the browser.": [
@@ -380,6 +1001,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984696
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289404356
       }
     ],
     "20.1 Run `demo_assets/generate_fixtures.py` to produce committed `store.sqlite` and `payment_gateway.log` fixture files in `demo_assets/`.": [
@@ -387,6 +1013,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984819
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289404727
       }
     ],
     "20.2 Wire the \"Demo Mode\" button in `index.html` to send `{type: \"demo_mode\"}` over the WebSocket.": [
@@ -394,6 +1025,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106984952
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289405689
       }
     ],
     "20.3 Verify that all `stitch_engine` modules use relative imports exclusively (`from .parsers import LogRecord`, etc.) and that each module can be imported independently without `ImportError`.": [
@@ -401,6 +1037,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106985023
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289410585
       }
     ],
     "20.4 Verify that `frontend/index.html` and all JS/CSS files contain no references to external CDN URLs, no `<script src=\"...\">` pointing to remote hosts, and no entries for React, Vue, Angular, Bootstrap, or Tailwind in `requirements.txt`.": [
@@ -408,6 +1049,11 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106985111
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289414067
       }
     ],
     "21. Final checkpoint — full suite": [
@@ -415,6 +1061,172 @@
         "executionId": "5a9ef781-2a52-429b-9c76-a88fb036ec6a",
         "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
         "timestamp": 1795106985195
+      },
+      {
+        "executionId": "39a6a0b9-14e4-43e0-9947-38637de984d1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796289419415
+      }
+    ],
+    "2. `LogRecord` dataclass and `Log_Parser` / `Pretty_Printer` (`parsers.py`)": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795109732507
+      }
+    ],
+    "3. `DuckDB_Connector` and `Query_Sanitizer` (`connector.py`)": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110836239
+      }
+    ],
+    "3.8 Write property test for sanitizer binary result (Property 3)": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795110904598
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111408811
+      }
+    ],
+    "3.9 Write property test for disallowed keyword rejection (Property 4)": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111415255
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111419211
+      }
+    ],
+    "3.10 Write property test for safe query allowance (Property 5)": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111425882
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111431728
+      }
+    ],
+    "3.11 Write unit tests for `connector.py`": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111437714
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111443542
+      }
+    ],
+    "2.5 Write property test for `Log_Parser` line-count invariant (Property 1)": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111450031
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111455174
+      }
+    ],
+    "2.6 Write property test for log round-trip fidelity (Property 2)": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111461751
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111465754
+      }
+    ],
+    "2.7 Write unit tests for `parsers.py` edge cases": [
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111470931
+      },
+      {
+        "executionId": "11510263-b209-470e-8510-8dc3dfa122a1",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1795111477449
+      }
+    ],
+    "13. Frontend core: Win95 windowing system": [
+      {
+        "executionId": "04bd3e83-adf2-457d-9924-4b2e5430c4c4",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796296009881
+      }
+    ],
+    "5. `NL_Translator` (`nl_translator.py`)": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297109068
+      }
+    ],
+    "6. `Autopsy_Tool` (`autopsy.py`)": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297129554
+      }
+    ],
+    "7. `SessionRegistry` and session lifecycle (`session_registry.py`)": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297129818
+      }
+    ],
+    "8. File upload validation and HTTP REST views (`views.py`, `urls.py`)": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297142257
+      }
+    ],
+    "9. Django Channels WebSocket consumer (`consumers.py`)": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297152748
+      }
+    ],
+    "11. MCP Bridge endpoints (`views.py`)": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297163722
+      }
+    ],
+    "14. Frontend: WebSocket client and `Stitch_Upload_Window`": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297171386
+      }
+    ],
+    "15. Frontend: `Query_Terminal`": [
+      {
+        "executionId": "7f6a9351-ce05-4851-8a63-9ca7d3c89f39",
+        "chatSessionId": "sess_bff8f8a1-d59f-4ed2-9948-2470d1c22e85",
+        "timestamp": 1796297171859
       }
     ]
   }

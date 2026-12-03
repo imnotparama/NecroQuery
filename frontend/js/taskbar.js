@@ -82,6 +82,14 @@ document.getElementById('btn-demo')?.addEventListener('click', () => {
   document.dispatchEvent(new CustomEvent('demo-mode-requested'));
 });
 
+document.getElementById('btn-autopsy')?.addEventListener('click', () => {
+  document.dispatchEvent(new CustomEvent('open-autopsy-window'));
+});
+
+document.getElementById('btn-monitor')?.addEventListener('click', () => {
+  document.dispatchEvent(new CustomEvent('open-heartbeat-monitor'));
+});
+
 // ---------------------------------------------------------------------------
 // Exports
 // ---------------------------------------------------------------------------

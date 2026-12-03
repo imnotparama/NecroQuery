@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NecroQuery V2 — Simple Animated Hackathon Reel</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #070b10;
+      color: #e6edf3;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      gap: 10px;
+    }
+    .bar {
+      width: 100%;
+      max-width: 1280px;
+      background: #c0c0c0;
+      color: #111;
+      border: 2px solid;
+      border-color: #fff #666 #666 #fff;
+      font-family: "Courier New", monospace;
+    }
+    .title {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      padding: 5px 10px;
+      font-weight: bold;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+    }
+    button, select {
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 6px 12px;
+      background: #c0c0c0;
+      border: 2px solid;
+      border-color: #fff #444 #444 #fff;
+      cursor: pointer;
+    }
+    button.play { background: #007a4d; color: #fff; }
+    button.rec { background: #a80000; color: #fff; }
+    .scrub { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; font-size: 12px; font-weight: bold; }
+    input[type="range"] { flex: 1; accent-color: #000080; }
+    canvas#stage {
+      background: #060a0e;
+      max-width: 100%;
+      max-height: 78vh;
+      height: auto;
+      border: 3px solid #1f2d3d;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="title">
+      <span>NECROQUERY_V2_STORY.EXE — Simple &amp; Animated Kiroween 2026 Reel (1:50)</span>
+      <span id="badge">READY · 110s</span>
+    </div>
+    <div class="controls">
+      <button id="playBtn" class="play">▶ Play</button>
+      <button id="restartBtn">⏮ Restart</button>
+      <select id="aspectSelect">
+        <option value="16:9">16:9 Widescreen (1920×1080)</option>
+        <option value="9:16">9:16 Vertical (1080×1920)</option>
+      </select>
+      <button id="sfxBtn">🔊 SFX: ON</button>
+      <button id="capBtn">💬 Captions: ON</button>
+      <button id="exportBtn" class="rec">⬇ Export .webm</button>
+      <div class="scrub">
+        <span id="timeLabel">00:00 / 01:50</span>
+        <input id="scrubber" type="range" min="0" max="110" step="0.1" value="0" />
+      </div>
+    </div>
+  </div>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <script src="reel_v2.js"></script>
+</body>
+</html>

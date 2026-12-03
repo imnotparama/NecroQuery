@@ -13,9 +13,13 @@ Responsibilities:
 from __future__ import annotations
 
 import logging
+import os
 import re
+import sqlite3
+import tempfile
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 from typing import Any, Optional
 
 import duckdb
@@ -273,6 +277,15 @@ class DuckDB_Connector:
         # Security is enforced at the Query_Sanitizer layer before every execution.
         conn = duckdb.connect(database=':memory:')
 
+        # Ensure DuckDB has a writable home_directory on serverless runtimes (e.g. Vercel where $HOME='')
+        try:
+            home_dir = Path(
+                tmp_dir if (tmp_dir and os.path.isdir(tmp_dir)) else tempfile.gettempdir()
+            ).resolve().as_posix()
+            conn.execute(f"SET home_directory='{home_dir}'")
+        except Exception as e:
+            logger.debug('Could not configure DuckDB home_directory: %s', e)
+
         # Install only allowlisted extensions
         allowed = getattr(settings, 'DUCKDB_ALLOWED_EXTENSIONS', [])
         for ext_name in allowed:
@@ -302,6 +315,49 @@ class DuckDB_Connector:
                 f'Allowed: {allowed}'
             )
 
+    @staticmethod
+    def _sqlite_type_to_duckdb(col_type: str) -> str:
+        t = (col_type or '').strip().upper()
+        if 'INT' in t:
+            return 'BIGINT'
+        if any(k in t for k in ('REAL', 'FLOA', 'DOUB')):
+            return 'DOUBLE'
+        if 'BLOB' in t:
+            return 'BLOB'
+        return 'VARCHAR'
+
+    def _attach_sqlite_via_stdlib(
+        self, conn: duckdb.DuckDBPyConnection, file_path: str, namespace: str
+    ) -> None:
+        """Read-only sqlite3 fallback when DuckDB's sqlite extension cannot load on serverless hosts."""
+        p = Path(file_path)
+        if not p.is_file():
+            raise RuntimeError(f'SQLite file not found: {file_path}')
+        with sqlite3.connect(f'file:{p.resolve().as_posix()}?mode=ro', uri=True) as sq_conn:
+            tables = [
+                r[0]
+                for r in sq_conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+                ).fetchall()
+            ]
+            conn.execute(f'DROP SCHEMA IF EXISTS "{namespace}" CASCADE')
+            conn.execute(f'CREATE SCHEMA "{namespace}"')
+            for tbl in tables:
+                pragma_rows = sq_conn.execute(f'PRAGMA table_info("{tbl}")').fetchall()
+                col_defs = []
+                for _, cname, ctype, *_ in pragma_rows:
+                    col_defs.append(f'"{cname}" {self._sqlite_type_to_duckdb(ctype)}')
+                if not col_defs:
+                    continue
+                conn.execute(f'CREATE TABLE "{namespace}"."{tbl}" ({", ".join(col_defs)})')
+                rows = sq_conn.execute(f'SELECT * FROM "{tbl}"').fetchall()
+                if rows:
+                    placeholders = ', '.join(['?'] * len(col_defs))
+                    conn.executemany(
+                        f'INSERT INTO "{namespace}"."{tbl}" VALUES ({placeholders})',
+                        rows,
+                    )
+
     # --- Stubs for tasks 3.4–3.7 ---
 
     def attach_sqlite(self, session_id: str, file_path: str, namespace: str) -> SchemaInfo:
@@ -330,32 +386,41 @@ class DuckDB_Connector:
             try:
                 conn.execute(f'DETACH {namespace}')
             except Exception:
-                pass  # already gone — continue
+                try:
+                    conn.execute(f'DROP SCHEMA IF EXISTS "{namespace}" CASCADE')
+                except Exception:
+                    pass
             self._schemas[session_id] = [
                 s for s in self._schemas[session_id] if s.namespace != namespace
             ]
 
-        # Attach the SQLite file — DuckDB >= 0.10 supports SQLite files natively
+        # Attach the SQLite file — DuckDB >= 0.10 supports SQLite files natively;
+        # fall back to stdlib sqlite3 read-only import if serverless environment blocks sqlite extension.
+        used_fallback = False
+        safe_path = file_path.replace('\\', '/')
         try:
-            # Use forward slashes for DuckDB path compatibility on Windows
-            safe_path = file_path.replace('\\', '/')
             conn.execute(f"ATTACH '{safe_path}' AS {namespace} (TYPE sqlite, READ_ONLY)")
         except Exception as e:
-            raise RuntimeError(f'Failed to attach {file_path!r} as {namespace!r}: {e}') from e
+            logger.info('Native DuckDB SQLite attach failed (%s); trying stdlib sqlite3 fallback', e)
+            try:
+                self._attach_sqlite_via_stdlib(conn, file_path, namespace)
+                used_fallback = True
+            except Exception as fb_err:
+                raise RuntimeError(f'Failed to attach {file_path!r} as {namespace!r}: {e}') from fb_err
 
         # Extract schema metadata.
-        # DuckDB maps an ATTACHed SQLite database so that table_catalog = namespace
-        # and table_schema = 'main', so we filter by table_catalog.
+        # Native ATTACH exposes table_catalog = namespace; schema fallback uses table_schema = namespace.
+        filter_col = 'table_schema' if used_fallback else 'table_catalog'
         schema_info = SchemaInfo(namespace=namespace, file_path=file_path)
         try:
             tables_result = conn.execute(
                 f"SELECT table_name FROM information_schema.tables "
-                f"WHERE table_catalog = '{namespace}'"
+                f"WHERE {filter_col} = '{namespace}'"
             ).fetchall()
             for (table_name,) in tables_result:
                 columns_result = conn.execute(
                     f"SELECT column_name, data_type FROM information_schema.columns "
-                    f"WHERE table_catalog = '{namespace}' AND table_name = '{table_name}' "
+                    f"WHERE {filter_col} = '{namespace}' AND table_name = '{table_name}' "
                     f"ORDER BY ordinal_position"
                 ).fetchall()
                 table_info = TableInfo(
